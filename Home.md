@@ -79,6 +79,7 @@ Unity-MCP enables AI to help create:
 - [**Troubleshooting**](Troubleshooting) - Solutions to common issues
 
 ### Community
+- [**Discord**](https://discord.gg/cfbdMZX99G) - Join Discord community
 - [**FAQ**](FAQ) - Frequently asked questions
 - [**Contributing**](Contributing) - How to contribute to the project
 
