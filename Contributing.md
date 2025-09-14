@@ -7,7 +7,7 @@ We welcome contributions from the community! Unity-MCP is built with the vision 
 ### 🐛 Bug Reports
 Help us improve Unity-MCP by reporting issues you encounter:
 - **Detailed bug reports** with reproduction steps
-- **Performance issues** and optimization opportunities  
+- **Performance issues** and optimization opportunities
 - **Documentation errors** or unclear instructions
 - **Compatibility problems** with different Unity versions
 
@@ -45,7 +45,7 @@ Assist other community members:
 
 Before contributing, ensure you have:
 - **Unity 2022.3 LTS** or newer installed
-- **.NET 8.0 SDK** for server development
+- **.NET 9.0 SDK** for server development
 - **Git** for version control
 - **GitHub account** for collaboration
 
@@ -158,14 +158,14 @@ git push origin feature/your-feature-name
 public class McpGameObjectTool
 {
     public string ToolName { get; set; }
-    
+
     // ✓ Good: Descriptive method names
     public string CreateGameObjectWithComponents(string name, Vector3 position)
     {
         // ✓ Good: Clear variable names
         var createdObject = new GameObject(name);
         createdObject.transform.position = position;
-        
+
         return $"[Success] Created {name} at {position}";
     }
 }
@@ -191,13 +191,13 @@ public class ExampleTool
     public string CreateDetailedObject(
         [Description("Name for the new GameObject")]
         string name,
-        
+
         [Description("World position for placement")]
         Vector3 position = default,
-        
+
         [Description("Components to add (comma-separated list)")]
         string components = "",
-        
+
         [Description("Whether to make object static for performance")]
         bool isStatic = false
     )
@@ -205,7 +205,7 @@ public class ExampleTool
         // Validate inputs
         if (string.IsNullOrWhiteSpace(name))
             return "[Error] GameObject name cannot be null or empty";
-            
+
         return MainThread.Instance.Run(() =>
         {
             try
@@ -214,13 +214,13 @@ public class ExampleTool
                 var obj = new GameObject(name);
                 obj.transform.position = position;
                 obj.isStatic = isStatic;
-                
+
                 // Add components if specified
                 if (!string.IsNullOrEmpty(components))
                 {
                     AddComponentsFromString(obj, components);
                 }
-                
+
                 return $"[Success] Created '{name}' at {position}";
             }
             catch (System.Exception ex)
@@ -268,10 +268,10 @@ public void CreateGameObject_WithValidParameters_ReturnsSuccessMessage()
     var tool = new GameObjectTool();
     var objectName = "TestObject";
     var position = Vector3.zero;
-    
+
     // Act
     var result = tool.CreateGameObject(objectName, position);
-    
+
     // Assert
     Assert.IsTrue(result.Contains("[Success]"));
     Assert.IsTrue(result.Contains(objectName));
@@ -282,10 +282,10 @@ public void CreateGameObject_WithNullName_ReturnsErrorMessage()
 {
     // Arrange
     var tool = new GameObjectTool();
-    
+
     // Act
     var result = tool.CreateGameObject(null, Vector3.zero);
-    
+
     // Assert
     Assert.IsTrue(result.Contains("[Error]"));
 }
@@ -298,11 +298,11 @@ public IEnumerator McpServer_ConnectsToUnityPlugin_Successfully()
 {
     // Arrange
     var mcpPlugin = McpPlugin.Instance;
-    
+
     // Act
     var connectTask = mcpPlugin.ConnectAsync();
     yield return new WaitUntil(() => connectTask.IsCompleted);
-    
+
     // Assert
     Assert.IsTrue(connectTask.Result);
     Assert.IsTrue(mcpPlugin.IsConnected);
@@ -477,7 +477,7 @@ New contributors can request mentorship from experienced community members:
 
 Your contributions help make Unity-MCP better for everyone. Whether you're fixing a small bug, adding a major feature, or helping other community members, every contribution matters.
 
-**Ready to contribute?** 
+**Ready to contribute?**
 1. **Start small** with a good first issue
 2. **Join our discussions** to introduce yourself
 3. **Fork the repository** and begin coding

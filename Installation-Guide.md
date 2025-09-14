@@ -5,9 +5,7 @@ This comprehensive guide covers all installation methods for Unity-MCP, from beg
 ## 📋 System Requirements
 
 ### Unity Requirements
-- **Unity 2022.3 LTS** or newer (recommended)
-- **Unity 2021.3 LTS** (supported)
-- **Unity 6000.2** (latest, fully supported)
+- **Unity 2021.3 LTS** or newer
 
 ### Operating System Support
 - **Windows** 10/11 (x64, ARM64)
@@ -15,7 +13,7 @@ This comprehensive guide covers all installation methods for Unity-MCP, from beg
 - **Linux** (x64, ARM64)
 
 ### Runtime Requirements
-- **.NET 8.0** or newer (for server)
+- **.NET 9.0** or newer (for server)
 - **Docker** (optional, recommended for server deployment)
 
 ## 🎯 Installation Overview
@@ -108,7 +106,7 @@ docker run -d -p 8080:8080 --name unity-mcp ivanmurzakdev/unity-mcp-server:lates
 ### Option B: .NET Global Tool
 
 #### Prerequisites
-- Install [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or newer
+- Install [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 
 #### Installation
 ```bash
@@ -131,7 +129,7 @@ dotnet tool update -g com.IvanMurzak.Unity.MCP.Server
 ### Option C: Build from Source
 
 #### Prerequisites
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 - Git
 
 #### Steps
@@ -164,7 +162,7 @@ docker ps | grep unity-mcp
 
 1. **Locate Configuration File**:
    - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-   - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`  
+   - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
    - **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
 2. **Add Configuration**:
@@ -174,7 +172,7 @@ docker ps | grep unity-mcp
        "unity-mcp": {
          "command": "docker",
          "args": [
-           "run", "-i", "--rm", 
+           "run", "-i", "--rm",
            "-p", "8080:8080",
            "ivanmurzakdev/unity-mcp-server:latest"
          ],
