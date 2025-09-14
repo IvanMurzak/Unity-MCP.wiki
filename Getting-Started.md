@@ -16,7 +16,7 @@ By the end of this guide, you'll have:
 
 - **Unity 2022.3+** (LTS recommended)
 - **Claude Desktop App** or **VS Code with MCP extension**
-- **Docker** (recommended) or **.NET 8.0+**
+- **Docker** (recommended) or **.NET 9.0+**
 
 ### Step 1: Install Unity Plugin
 

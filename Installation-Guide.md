@@ -291,7 +291,7 @@ docker run -p 8081:8081 -e UNITY_MCP_PORT=8081 ivanmurzakdev/unity-mcp-server:la
 - Check Docker is in system PATH
 
 **.NET tool not found**:
-- Verify .NET 8.0+ is installed
+- Verify .NET 9.0+ is installed
 - Check PATH includes .NET tools directory
 - Restart terminal after installing .NET
 

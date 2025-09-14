@@ -37,7 +37,7 @@ unity-mcp-server --port 8081
    ```bash
    # Check if files exist
    ls -la Assets/Unity-MCP/
-   
+
    # Or in Package Manager location
    ls -la Packages/com.ivanmurzak.unity.mcp/
    ```
@@ -83,7 +83,7 @@ https://github.com/IvanMurzak/Unity-MCP.git?path=/Unity-MCP-Plugin/Assets/root#m
 **Solutions**:
 ```bash
 # Update .NET to latest version
-dotnet --version  # Should be 8.0+
+dotnet --version  # Should be 9.0+
 
 # Clear NuGet cache
 dotnet nuget locals all --clear
@@ -140,7 +140,7 @@ telnet localhost 8080
    ```bash
    # Docker
    docker run -p 8080:8080 ivanmurzakdev/unity-mcp-server:latest
-   
+
    # .NET Tool
    unity-mcp-server
    ```
@@ -153,10 +153,10 @@ telnet localhost 8080
    ```bash
    # Windows
    netsh advfirewall firewall add rule name="Unity-MCP" dir=in action=allow protocol=TCP localport=8080
-   
+
    # macOS
    sudo pfctl -d  # Disable firewall temporarily for testing
-   
+
    # Linux
    sudo ufw allow 8080/tcp
    ```
@@ -173,7 +173,7 @@ telnet localhost 8080
    ```bash
    # Start server on specific port
    unity-mcp-server --port 8080
-   
+
    # Or with environment variable
    UNITY_MCP_PORT=8080 unity-mcp-server
    ```
@@ -265,7 +265,7 @@ unity-mcp-server --host 0.0.0.0 --port 8080
    ```bash
    # Monitor memory usage
    top -p $(pgrep Unity)
-   
+
    # Windows Task Manager
    tasklist | findstr Unity
    ```
@@ -284,7 +284,7 @@ unity-mcp-server --host 0.0.0.0 --port 8080
    ```bash
    # Test local latency
    ping localhost
-   
+
    # Test server response time
    time curl -f http://localhost:8080/health
    ```
@@ -383,7 +383,7 @@ unity-mcp-server --host 0.0.0.0 --port 8080
    # Find what's using port 8080
    lsof -i :8080  # macOS/Linux
    netstat -ano | findstr :8080  # Windows
-   
+
    # Use different port
    unity-mcp-server --port 8081
    ```
@@ -392,7 +392,7 @@ unity-mcp-server --host 0.0.0.0 --port 8080
    ```bash
    # Docker logs
    docker logs unity-mcp-server
-   
+
    # .NET tool logs
    unity-mcp-server --log-level debug
    ```
@@ -433,7 +433,7 @@ docker stats unity-mcp-server
    ```bash
    # System monitoring
    htop  # Linux/macOS
-   
+
    # Docker monitoring
    docker stats unity-mcp-server
    ```
@@ -442,7 +442,7 @@ docker stats unity-mcp-server
    ```bash
    # Reduce concurrent connections
    unity-mcp-server --max-connections 5
-   
+
    # Increase timeouts to reduce retries
    unity-mcp-server --plugin-timeout 15000
    ```
@@ -460,7 +460,7 @@ docker stats unity-mcp-server
    ```bash
    # Test server health
    curl -f http://localhost:8080/health
-   
+
    # Force restart if unresponsive
    docker restart unity-mcp-server
    ```
@@ -469,7 +469,7 @@ docker stats unity-mcp-server
    ```bash
    # Look for error patterns
    docker logs unity-mcp-server | grep -i error
-   
+
    # Check for deadlocks or timeouts
    docker logs unity-mcp-server | grep -i timeout
    ```
@@ -599,22 +599,22 @@ public IEnumerator TestMcpConnection()
     // Test basic connection
     var isConnected = Unity.MCP.Plugin.McpClient.Instance.IsConnected;
     Assert.IsTrue(isConnected, "MCP Client should be connected");
-    
+
     yield return null;
 }
 
-[UnityTest]  
+[UnityTest]
 public IEnumerator TestToolExecution()
 {
     // Test tool execution
     var tool = new Unity.MCP.Tools.GameObjectTool();
     var result = tool.CreateGameObject("TestObject", Vector3.zero);
-    
+
     Assert.IsTrue(result.Contains("Success"), $"Tool execution failed: {result}");
-    
+
     var testObject = GameObject.Find("TestObject");
     Assert.IsNotNull(testObject, "Created object should exist");
-    
+
     yield return null;
 }
 ```
@@ -639,7 +639,7 @@ public IEnumerator TestToolExecution()
 
 #### "Address already in use"
 **Cause**: Another process is using port 8080
-**Solution**: 
+**Solution**:
 ```bash
 # Find and kill process using port
 lsof -ti:8080 | xargs kill -9
@@ -693,7 +693,7 @@ unity-mcp-server --port 8081
 **Expected Behavior**:
 [What you expected to happen]
 
-**Actual Behavior**: 
+**Actual Behavior**:
 [What actually happened]
 
 **Steps to Reproduce**:
@@ -733,10 +733,10 @@ If nothing else works, try a complete reset:
    ```bash
    # Remove Docker containers
    docker rm -f unity-mcp-server
-   
+
    # Pull fresh image
    docker pull ivanmurzakdev/unity-mcp-server:latest
-   
+
    # Or reinstall .NET tool
    dotnet tool uninstall -g Unity.MCP.Server
    dotnet tool install -g Unity.MCP.Server
