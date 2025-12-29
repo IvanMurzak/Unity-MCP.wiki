@@ -2,6 +2,8 @@
 
 Unity-MCP exposes 100+ tools to the AI model. These tools allow the AI to interact with the Unity Editor and Runtime just like a human developer would.
 
+ > **Naming Convention Note**: The names below (e.g., `Package.Add`) refer to the human-readable **Tool Title** shown in most AI Clients. The internal **Tool ID** (used by the protocol) is typically kebab-case (e.g., `package-add`). The AI models are trained to understand both.
+
 ## 📦 Package Manager
 Manage Unity packages directly.
 - **`Package.List`**: List installed packages.

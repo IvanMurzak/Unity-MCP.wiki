@@ -56,7 +56,10 @@ Add the following to your MCP Client's configuration file (e.g., `claude_desktop
 }
 ```
 
-> **Note**: Replace `/Path/To/Your/Project/` with the actual absolute path to your Unity project.
+> **Note**: The paths above (pointing to `Library/mcp-server/...`) are customized for the **Unity Plugin's automatic installation**.
+>
+> If you downloaded the server binary manually (e.g., to your Desktop), simply point the `command` to that location:
+> `"command": "C:/Users/You/Desktop/unity-mcp-server.exe"`
 
 ---
 
