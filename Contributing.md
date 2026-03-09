@@ -1,490 +1,289 @@
 # Contributing to Unity-MCP
 
-We welcome contributions from the community! Unity-MCP is built with the vision of making game development as simple as never before with AI assistance. Whether you have ideas for new tools, features, bug fixes, or improvements, your contributions are highly appreciated.
+We welcome contributions from the community. Whether you have ideas for new tools, bug fixes, or documentation improvements, your help is appreciated.
 
-## 🎯 Ways to Contribute
+## Ways to Contribute
 
-### 🐛 Bug Reports
-Help us improve Unity-MCP by reporting issues you encounter:
-- **Detailed bug reports** with reproduction steps
-- **Performance issues** and optimization opportunities
-- **Documentation errors** or unclear instructions
-- **Compatibility problems** with different Unity versions
+- **Bug reports** with reproduction steps
+- **Feature requests** for new AI tools or integration improvements
+- **Code contributions**: bug fixes, new tool implementations, performance work, test coverage
+- **Documentation**: tutorials, API docs, translations
+- **Community support**: answering questions, reviewing pull requests
 
-### 💡 Feature Requests
-Share your ideas for making Unity-MCP even better:
-- **New AI tools** for specific Unity workflows
-- **Integration improvements** with AI clients
-- **Performance enhancements** and optimizations
-- **Quality of life** features and usability improvements
-
-### 🔧 Code Contributions
-Direct contributions to the codebase:
-- **Bug fixes** and stability improvements
-- **New tool implementations** for Unity-MCP
-- **Performance optimizations** and memory management
-- **Test coverage** improvements and automation
-
-### 📚 Documentation
-Help make Unity-MCP more accessible:
-- **Tutorial creation** and example projects
-- **API documentation** improvements
-- **Translation** of documentation to other languages
-- **Video tutorials** and community guides
-
-### 🤝 Community Support
-Assist other community members:
-- **Answer questions** in GitHub Discussions
-- **Review pull requests** and provide feedback
-- **Share your projects** built with Unity-MCP
-- **Mentor newcomers** to the project
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-Before contributing, ensure you have:
-- **Unity 2022.3 LTS** or newer installed
+- **Unity 2022.3 LTS** or newer
 - **.NET 9.0 SDK** for server development
 - **Git** for version control
 - **GitHub account** for collaboration
 
-### Setting Up Development Environment
+### Setting Up the Development Environment
 
-#### 1. Fork and Clone the Repository
+#### 1. Fork and Clone
+
 ```bash
-# Fork the repository on GitHub, then clone your fork
 git clone https://github.com/YOUR_USERNAME/Unity-MCP.git
 cd Unity-MCP
-
-# Add upstream remote for staying updated
 git remote add upstream https://github.com/IvanMurzak/Unity-MCP.git
 ```
 
-#### 2. Set Up Unity Plugin Development
-```bash
-# Open the Unity plugin project
-cd Unity-MCP-Plugin
-# Open this folder in Unity Hub as a project
-```
+#### 2. Unity Plugin Development
 
-**Unity Project Setup**:
-1. Open Unity Hub
-2. Click "Open" and select `Unity-MCP-Plugin` folder
-3. Let Unity import all assets and compile scripts
-4. Verify no compilation errors in Console
+1. Open Unity Hub.
+2. Click "Open" and select the `Unity-MCP-Plugin` folder.
+3. Let Unity import all assets and compile scripts.
+4. Verify no compilation errors in the Console window.
 
-#### 3. Set Up MCP Server Development
+Unity handles C# compilation automatically -- there is no separate build command for the plugin.
+
+#### 3. MCP Server Development
+
 ```bash
-# Navigate to server directory
 cd Unity-MCP-Server
 
-# Restore dependencies
-dotnet restore
+# Build
+dotnet build com.IvanMurzak.Unity.MCP.Server.csproj
 
-# Build the project
-dotnet build
+# Run with stdio transport
+dotnet run --project com.IvanMurzak.Unity.MCP.Server.csproj -- --client-transport stdio --port 8080
 
-# Run tests (if available)
-dotnet test
-
-# Run the server locally
-dotnet run
+# Run with HTTP transport
+dotnet run --project com.IvanMurzak.Unity.MCP.Server.csproj -- --client-transport streamableHttp --port 8080
 ```
 
-#### 4. Verify Setup
-1. **Start the MCP Server**: `dotnet run` in `Unity-MCP-Server` directory
-2. **Open Unity Project**: Ensure plugin loads without errors
-3. **Test Connection**: Verify Unity can connect to the server
-4. **Run Basic Test**: Try creating a GameObject through AI
+**Cross-platform publish** (creates executables in `publish/` for win-x64, win-x86, win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64):
 
-### Development Workflow
-
-#### 1. Create a Feature Branch
 ```bash
-# Update your fork
+# Linux/macOS
+./build-all.sh
+
+# Windows PowerShell
+.\build-all.ps1
+```
+
+#### 4. MCP Inspector (Debugging)
+
+Requires Node.js:
+
+```bash
+Commands/start_mcp_inspector.bat
+```
+
+### Running Tests
+
+Tests run inside the Unity Editor via `Window > General > Test Runner`.
+
+| Mode | Path |
+|------|------|
+| EditMode | `Assets/root/Tests/Editor` |
+| PlayMode | `Assets/root/Tests/Runtime` |
+
+Testing patterns:
+- Extend `BaseTest` -- provides `[UnitySetUp]` (initializes singleton, creates logger) and `[UnityTearDown]` (destroys all GameObjects).
+- Use `[UnityTest]` with `IEnumerator` return type.
+- `BaseTest.RunTool(string toolName, string json)` helper executes a tool and asserts success.
+- Temp files via `Path.GetTempFileName()`, cleaned up in `[UnityTearDown]`.
+
+## Development Workflow
+
+### 1. Create a Feature Branch
+
+```bash
 git fetch upstream
 git checkout main
 git merge upstream/main
 
-# Create feature branch
 git checkout -b feature/your-feature-name
 # or
 git checkout -b fix/bug-description
 ```
 
-#### 2. Make Your Changes
-Follow our coding standards and best practices:
-- **Write clean, readable code** with proper comments
-- **Follow C# naming conventions** (PascalCase for public members)
-- **Add unit tests** for new functionality where applicable
-- **Update documentation** for any API changes
+### 2. Make Your Changes
 
-#### 3. Test Your Changes
-Before submitting:
-- **Build successfully** without warnings
-- **Test in Unity Editor** with various scenarios
-- **Verify server compatibility** with different deployment methods
-- **Test with different AI clients** if applicable
+Follow the coding conventions described below.
 
-#### 4. Commit and Push
+### 3. Test Your Changes
+
+- Build successfully without warnings.
+- Test in Unity Editor with various scenarios.
+- Verify server compatibility if you changed server code.
+- Run existing tests via the Unity Test Runner.
+
+### 4. Commit and Push
+
 ```bash
-# Stage your changes
 git add .
-
-# Commit with descriptive message
 git commit -m "feat: add new tool for procedural terrain generation"
-# or
-git commit -m "fix: resolve null reference exception in GameObject tool"
-
-# Push to your fork
 git push origin feature/your-feature-name
 ```
 
-#### 5. Create Pull Request
-1. **Navigate to GitHub** and open your fork
-2. **Click "Pull Request"** and select your feature branch
-3. **Fill out PR template** with detailed description
-4. **Link related issues** using keywords like "Fixes #123"
-5. **Request review** from maintainers
+### 5. Create a Pull Request
 
-## 🛠️ Contribution Guidelines
+1. Open your fork on GitHub.
+2. Click "Pull Request" and select your feature branch.
+3. Fill out the PR description with details of your changes.
+4. Link related issues using keywords like "Fixes #123".
 
-### Code Standards
+**Important**: PRs from untrusted contributors (outside collaborators) require a maintainer to add the `ci-ok` label before CI workflows will run.
 
-#### C# Coding Conventions
+## Coding Conventions
+
+These conventions apply across both the Plugin (C#/Unity) and Server (C#/.NET) sub-projects.
+
+### File Header
+
+Every file must start with `#nullable enable` and include the standard copyright box comment:
+
 ```csharp
-// ✓ Good: PascalCase for public members
-public class McpGameObjectTool
-{
-    public string ToolName { get; set; }
+/*
+------------------------------------------------------------------
+  Author: Ivan Murzak (https://github.com/IvanMurzak)
+  Repository: GitHub (https://github.com/IvanMurzak/Unity-MCP)
+  Copyright (c) 2025 Ivan Murzak
+  Licensed under the Apache License, Version 2.0.
+  See the LICENSE file in the project root for more information.
+------------------------------------------------------------------
+*/
 
-    // ✓ Good: Descriptive method names
-    public string CreateGameObjectWithComponents(string name, Vector3 position)
-    {
-        // ✓ Good: Clear variable names
-        var createdObject = new GameObject(name);
-        createdObject.transform.position = position;
-
-        return $"[Success] Created {name} at {position}";
-    }
-}
-
-// ✗ Avoid: Poor naming and structure
-public class tool1
-{
-    public string doStuff(string n, Vector3 p) { /* ... */ }
-}
+#nullable enable
 ```
 
-#### Tool Development Standards
+### Naming and Structure
+
+- **Namespace pattern**: `com.IvanMurzak.Unity.MCP.[Tier].[Component]` (e.g., `com.IvanMurzak.Unity.MCP.Editor.API`, `com.IvanMurzak.Unity.MCP.Runtime.Utils`)
+- **Tool/prompt names**: kebab-case with category prefix (e.g., `gameobject-create`, `assets-find`, `scene-open`)
+- **Tool classes**: `partial` -- one operation per file (e.g., `Tool_GameObject` is the class, with `GameObject.Create.cs`, `GameObject.Find.cs`, `GameObject.Destroy.cs` as separate files)
+- **C# naming**: PascalCase for public members, standard C# conventions
+
+### Thread Safety
+
+All Unity API calls must use `MainThread.Instance.Run(() => ...)` (synchronous) or `MainThread.Instance.RunAsync()` (asynchronous). Unity APIs are not thread-safe.
+
+### Return Format
+
+Tool methods that return plain strings should prefix with `[Success]` or `[Error]` for structured AI feedback:
+
 ```csharp
-// ✓ Good: Complete tool implementation
-[McpPluginToolType(Category = "GameObject Management")]
-public class ExampleTool
-{
-    [McpPluginTool(
-        "CreateDetailedObject",
-        Title = "Create GameObject with detailed configuration"
-    )]
-    [Description("Creates a GameObject with specified components and properties, providing comprehensive customization options.")]
-    public string CreateDetailedObject(
-        [Description("Name for the new GameObject")]
-        string name,
-
-        [Description("World position for placement")]
-        Vector3 position = default,
-
-        [Description("Components to add (comma-separated list)")]
-        string components = "",
-
-        [Description("Whether to make object static for performance")]
-        bool isStatic = false
-    )
-    {
-        // Validate inputs
-        if (string.IsNullOrWhiteSpace(name))
-            return "[Error] GameObject name cannot be null or empty";
-
-        return MainThread.Instance.Run(() =>
-        {
-            try
-            {
-                // Implementation with error handling
-                var obj = new GameObject(name);
-                obj.transform.position = position;
-                obj.isStatic = isStatic;
-
-                // Add components if specified
-                if (!string.IsNullOrEmpty(components))
-                {
-                    AddComponentsFromString(obj, components);
-                }
-
-                return $"[Success] Created '{name}' at {position}";
-            }
-            catch (System.Exception ex)
-            {
-                return $"[Error] Failed to create GameObject: {ex.Message}";
-            }
-        });
-    }
-}
+return "[Success] Created 'Player' at (0, 0, 0)";
+return "[Error] GameObject name cannot be null or empty";
 ```
 
-### Documentation Standards
+### MCP Attributes
 
-#### Code Documentation
-```csharp
-/// <summary>
-/// Creates a new GameObject in the Unity scene with specified configuration.
-/// </summary>
-/// <param name="name">The name to assign to the GameObject</param>
-/// <param name="position">World position where the object should be placed</param>
-/// <param name="components">Comma-separated list of component names to add</param>
-/// <returns>Success message with object details, or error message if creation fails</returns>
-[McpPluginTool("CreateGameObject")]
-public string CreateGameObject(string name, Vector3 position, string components = "")
-{
-    // Implementation...
-}
+| Attribute | Target | Purpose |
+|-----------|--------|---------|
+| `[McpPluginToolType]` | Class | Marks a class as containing MCP tools |
+| `[McpPluginTool]` | Method | Marks a method as a callable MCP tool |
+| `[McpPluginPromptType]` | Class | Marks a class as containing MCP prompts |
+| `[McpPluginPrompt]` | Method | Marks a method as an MCP prompt |
+| `[McpPluginResourceType]` | Class | Marks a class as containing MCP resources |
+| `[McpPluginResource]` | Method | Marks a method as an MCP resource |
+
+### Plugin Architecture
+
+The plugin uses a three-class hierarchy:
+
+- **`UnityMcpPlugin`** -- abstract base (partial, multiple files): `Version`, `HasAnyInstance`, `IsLogEnabled`, `GenerateToken`, `GeneratePortFromDirectory`, shared build/config methods
+- **`UnityMcpPluginEditor`** -- Editor-only singleton: owns the editor MCP connection, static props for `Instance`, `Host`, `Token`, `ConnectionState`
+- **`UnityMcpPluginRuntime`** -- Runtime singleton: game-build entry point via `UnityMcpPluginRuntime.Initialize().Build()`
+
+## CI/CD
+
+### Workflow Files
+
+Located in `.github/workflows/`:
+
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `release.yml` | Push to `main` | Full release pipeline (18-combination test matrix: 3 Unity versions x 3 test modes x 2 OS) |
+| `test_pull_request.yml` | PR to `main`/`dev` | Validates all test matrix combinations |
+| `deploy.yml` | Release published / manual | NuGet + Docker Hub deploy |
+| `deploy_server_executables.yml` | Release published | Cross-platform binary upload to GitHub Releases |
+| `bump_version.yml` | Manual | Version bump automation |
+| `test_pull_request_manual.yml` | Manual | Manual test trigger |
+| `test_unity_plugin.yml` | Called by other workflows | Reusable Unity test workflow |
+
+PRs from untrusted contributors require the `ci-ok` label from a maintainer before CI runs.
+
+### Version Bumping
+
+Version is sourced from `Unity-MCP-Plugin/Assets/root/package.json`. To update all version references across the repo:
+
+```powershell
+.\bump-version.ps1 <version>
 ```
 
-#### README and Wiki Updates
-When adding new features:
-1. **Update relevant README sections** with usage examples
-2. **Add entries to AI Tools Reference** for new tools
-3. **Create tutorial sections** for complex features
-4. **Update API Reference** for interface changes
+## Project Structure Overview
 
-### Testing Guidelines
-
-#### Unit Tests for Tools
-```csharp
-[Test]
-public void CreateGameObject_WithValidParameters_ReturnsSuccessMessage()
-{
-    // Arrange
-    var tool = new GameObjectTool();
-    var objectName = "TestObject";
-    var position = Vector3.zero;
-
-    // Act
-    var result = tool.CreateGameObject(objectName, position);
-
-    // Assert
-    Assert.IsTrue(result.Contains("[Success]"));
-    Assert.IsTrue(result.Contains(objectName));
-}
-
-[Test]
-public void CreateGameObject_WithNullName_ReturnsErrorMessage()
-{
-    // Arrange
-    var tool = new GameObjectTool();
-
-    // Act
-    var result = tool.CreateGameObject(null, Vector3.zero);
-
-    // Assert
-    Assert.IsTrue(result.Contains("[Error]"));
-}
+```
+Unity-MCP/
+├── Unity-MCP-Server/          # C# ASP.NET Core MCP server
+│   ├── src/                   # Server source code
+│   ├── com.IvanMurzak.Unity.MCP.Server.csproj
+│   ├── build-all.sh           # Cross-platform build (Linux/macOS)
+│   └── build-all.ps1          # Cross-platform build (Windows)
+├── Unity-MCP-Plugin/          # Unity Editor/Runtime plugin
+│   └── Assets/root/
+│       ├── Runtime/           # Core runtime code
+│       ├── Editor/Scripts/
+│       │   ├── API/
+│       │   │   ├── Tool/      # MCP tools (partial classes, one operation per file)
+│       │   │   ├── Prompt/    # MCP prompts
+│       │   │   └── Resource/  # MCP resources
+│       │   ├── UI/            # Editor windows and AI agent configurators
+│       │   └── Utils/         # Editor utilities
+│       └── Tests/
+│           ├── Editor/        # EditMode tests
+│           └── Runtime/       # PlayMode tests
+├── Installer/                 # Unity package installer
+└── .github/workflows/         # CI/CD pipeline definitions
 ```
 
-#### Integration Tests
-```csharp
-[UnityTest]
-public IEnumerator McpServer_ConnectsToUnityPlugin_Successfully()
-{
-    // Arrange
-    var mcpPlugin = McpPlugin.Instance;
+## Pull Request Guidelines
 
-    // Act
-    var connectTask = mcpPlugin.ConnectAsync();
-    yield return new WaitUntil(() => connectTask.IsCompleted);
+### PR Description Template
 
-    // Assert
-    Assert.IsTrue(connectTask.Result);
-    Assert.IsTrue(mcpPlugin.IsConnected);
-}
-```
-
-### Pull Request Guidelines
-
-#### PR Description Template
 ```markdown
 ## Description
 Brief description of what this PR accomplishes.
 
 ## Type of Change
-- [ ] Bug fix (non-breaking change that fixes an issue)
-- [ ] New feature (non-breaking change that adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Breaking change
 - [ ] Documentation update
 
 ## Changes Made
-- List specific changes made
+- List specific changes
 - Include any new files or modified functionality
-- Mention any breaking changes
 
 ## Testing
-- [ ] I have tested these changes locally
-- [ ] I have added unit tests for new functionality
+- [ ] Tested locally in Unity Editor
+- [ ] Added unit tests for new functionality
 - [ ] All existing tests pass
-- [ ] I have tested with multiple Unity versions (if applicable)
-
-## Screenshots/Examples
-Include screenshots or code examples demonstrating the changes (if applicable).
 
 ## Related Issues
 Fixes #(issue number)
-Related to #(issue number)
-
-## Checklist
-- [ ] My code follows the project's coding standards
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code where necessary
-- [ ] I have updated documentation as needed
-- [ ] My changes generate no new warnings or errors
 ```
 
 ### Review Process
 
-#### What Reviewers Look For
-1. **Code Quality**: Clean, readable, maintainable code
-2. **Functionality**: Features work as described and handle edge cases
-3. **Performance**: No significant performance regressions
-4. **Compatibility**: Works with supported Unity versions
-5. **Documentation**: Adequate documentation for new features
-6. **Testing**: Appropriate test coverage for changes
+Reviewers look for:
+1. **Code quality**: Clean, readable, follows the conventions above
+2. **Functionality**: Works correctly and handles edge cases
+3. **Thread safety**: Unity API calls wrapped in `MainThread.Instance.Run()`
+4. **Naming**: kebab-case tool names, correct namespace pattern
+5. **File headers**: `#nullable enable` and copyright box present
+6. **Testing**: Appropriate test coverage
 
-#### Addressing Review Feedback
-```bash
-# Make requested changes
-git add .
-git commit -m "address review feedback: improve error handling"
+## Getting Help
 
-# Push updates to existing PR
-git push origin feature/your-feature-name
-```
-
-## 🎨 Contribution Types
-
-### 🔧 Adding New AI Tools
-
-New tools extend Unity-MCP's capabilities. Great tool ideas:
-
-#### Workflow Enhancement Tools
-- **Asset optimization tools** (texture compression, mesh optimization)
-- **Scene analysis tools** (performance profiling, hierarchy cleanup)
-- **Build automation tools** (platform-specific build configurations)
-
-#### Creative Tools
-- **Procedural generation tools** (terrain, buildings, vegetation)
-- **Animation utilities** (keyframe interpolation, curve editing)
-- **Material generators** (procedural shaders, texture synthesis)
-
-#### Development Tools
-- **Code generation tools** (component templates, design patterns)
-- **Testing utilities** (automated testing, mock data generation)
-- **Documentation tools** (code documentation, asset catalogs)
-
-### 🚀 Server Improvements
-
-#### Performance Enhancements
-- **Connection pooling** for better scalability
-- **Request caching** to reduce Unity API calls
-- **Memory optimization** for long-running servers
-
-#### Protocol Extensions
-- **WebSocket support** for real-time communication
-- **Streaming responses** for large data transfers
-- **Batch operations** for multiple tool executions
-
-### 🎮 Unity Plugin Features
-
-#### Editor Integration
-- **Visual debugging tools** for MCP communication
-- **Tool execution monitoring** and performance metrics
-- **Configuration UI improvements** and settings management
-
-#### Runtime Features
-- **In-game AI assistance** for runtime tool execution
-- **Security enhancements** for production deployments
-- **Cross-platform compatibility** improvements
-
-## 🏆 Recognition
-
-### Contributor Recognition
-We value all contributions and recognize them through:
-- **Contributor list** in project README
-- **Release notes** mentioning significant contributions
-- **Community showcases** featuring contributor projects
-- **Maintainer nominations** for exceptional contributors
-
-### Contribution Rewards
-- **Early access** to new features and betas
-- **Direct collaboration** opportunities with maintainers
-- **Conference speaking** opportunities to present your work
-- **Professional networking** within the Unity and AI communities
-
-## 📋 Code of Conduct
-
-### Our Commitment
-We are committed to providing a welcoming and inclusive environment for all contributors, regardless of background, experience level, or identity.
-
-### Expected Behavior
-- **Be respectful** in all interactions
-- **Provide constructive feedback** and accept it gracefully
-- **Help newcomers** learn and contribute effectively
-- **Focus on what's best** for the community and project
-
-### Unacceptable Behavior
-- **Harassment** or discrimination of any kind
-- **Inappropriate language** or personal attacks
-- **Spam** or off-topic discussions
-- **Violation of others' privacy** or confidentiality
-
-### Reporting Issues
-Report any Code of Conduct violations to the project maintainers through:
-- **Private message** to maintainers
-- **Email** to project contact addresses
-- **GitHub's reporting tools** for serious violations
-
-## 📞 Getting Help
-
-### Before You Start
-- **Read existing documentation** thoroughly
-- **Search existing issues** for similar problems or requests
-- **Check discussions** for community Q&A
-
-### Ask for Help
 - **GitHub Discussions**: General questions and community support
 - **GitHub Issues**: Bug reports and feature requests
-- **Discord/Chat**: Real-time community interaction (if available)
-- **Email**: Direct contact for sensitive issues
-
-### Mentorship Program
-New contributors can request mentorship from experienced community members:
-- **Pair programming** sessions for complex features
-- **Code review** guidance and best practices
-- **Project architecture** explanations and guidance
-- **Career development** advice in open source
+- Search existing issues and discussions before opening new ones
 
 ---
 
-## 🎉 Thank You!
-
-Your contributions help make Unity-MCP better for everyone. Whether you're fixing a small bug, adding a major feature, or helping other community members, every contribution matters.
-
-**Ready to contribute?**
-1. **Start small** with a good first issue
-2. **Join our discussions** to introduce yourself
-3. **Fork the repository** and begin coding
-4. **Don't hesitate to ask** for help when needed
-
-Together, we're making game development as simple as never before! 💙💛
-
----
-
-**Questions about contributing?** Open a discussion on [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions) or check our [FAQ](FAQ) for common questions.
+Questions about contributing? Open a discussion on [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions).

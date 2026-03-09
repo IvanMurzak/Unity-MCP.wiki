@@ -1,320 +1,382 @@
 # API Reference
 
-Comprehensive technical reference for Unity-MCP APIs, including Unity Plugin interfaces, MCP Server endpoints, and integration patterns.
+Technical reference for Unity-MCP APIs, including the plugin class hierarchy, tool/prompt/resource authoring patterns, transport architecture, and integration details.
 
-## 📚 Overview
+## Architecture Overview
 
-Unity-MCP provides several API layers:
+Unity-MCP has a three-layer communication architecture:
 
-1. **[Unity Plugin API](#unity-plugin-api)** - C# interfaces for Unity integration
-2. **[MCP Server API](#mcp-server-api)** - HTTP/STDIO endpoints for AI communication
-3. **[Tool Development API](#tool-development-api)** - Framework for creating custom tools
-4. **[Configuration API](#configuration-api)** - Programmatic configuration management
+```
+MCP Client (Claude/Cursor/Copilot/etc.)
+        |  stdio or streamableHttp
+  Unity-MCP-Server  (ASP.NET Core + MCP SDK)
+        |  SignalR (deterministic port 50000-59999)
+  Unity-MCP-Plugin  (Unity Editor/Runtime)
+        |  Unity API (main thread)
+      Unity Engine
+```
 
-## 🎮 Unity Plugin API
+- **Client-to-Server**: stdio (JSON-RPC 2.0 over stdin/stdout) or streamableHttp
+- **Server-to-Plugin**: SignalR real-time connection on a deterministic port (SHA256 hash of the project path mapped to 50000-59999)
 
-### Core Plugin Interface
+## Plugin Class Hierarchy
 
-#### McpPlugin Class
-Main entry point for Unity-MCP functionality.
+The plugin uses a three-class hierarchy:
+
+```
+UnityMcpPlugin (base, partial across 7 files)
+├── UnityMcpPluginEditor   — Editor-only singleton; owns the persistent MCP connection
+└── UnityMcpPluginRuntime  — Runtime singleton; game-build entry point
+```
+
+### UnityMcpPlugin (Base Class)
+
+Namespace: `com.IvanMurzak.Unity.MCP`
+
+The abstract base class provides shared functionality:
 
 ```csharp
-namespace Unity.MCP.Plugin
+namespace com.IvanMurzak.Unity.MCP
 {
-    public class McpPlugin : MonoBehaviour
+    public partial class UnityMcpPlugin : IDisposable
     {
-        public static McpPlugin Instance { get; }
-        public bool IsConnected { get; }
-        public string ServerUrl { get; set; }
-        public int ServerPort { get; set; }
-        
-        public event Action OnConnected;
-        public event Action OnDisconnected;
-        public event Action<string> OnError;
-        
-        public Task<bool> ConnectAsync();
-        public Task DisconnectAsync();
-        public Task<string> ExecuteToolAsync(string toolName, object parameters);
+        public const string Version = "0.51.4";
+
+        // Singleton tracking
+        public static bool HasAnyInstance { get; }
+        public static bool IsLogEnabled(LogLevel level);
+        public static void ApplyLogLevel(LogLevel level);
+
+        // Connection
+        public IMcpPlugin? McpPluginInstance { get; }
+        public ReadOnlyReactiveProperty<HubConnectionState> ConnectionState { get; }
+        public ReadOnlyReactiveProperty<bool> IsConnected { get; }
+
+        // Managers
+        public ILogger Logger { get; }
+        public Reflector? Reflector { get; }
+        public IToolManager? Tools { get; }
+        public IPromptManager? Prompts { get; }
+        public IResourceManager? Resources { get; }
+
+        // Port/Token generation
+        public static string GenerateToken();
+        public static int GeneratePortFromDirectory();
+
+        // Connection lifecycle
+        public Task<bool> Connect();
+        public Task Disconnect();
+        public virtual void Dispose();
     }
 }
 ```
 
-**Usage Example**:
-```csharp
-// Connect to MCP Server
-var plugin = McpPlugin.Instance;
-plugin.OnConnected += () => Debug.Log("Connected to MCP Server");
-await plugin.ConnectAsync();
+### UnityMcpPluginEditor
 
-// Execute a tool
-var result = await plugin.ExecuteToolAsync("CreateGameObject", new {
-    name = "MyObject",
-    position = Vector3.zero
-});
-```
-
-#### McpClient Interface
-Low-level communication interface.
+Editor-only singleton that owns the persistent MCP connection used by Unity Editor tooling:
 
 ```csharp
-namespace Unity.MCP.Plugin
+namespace com.IvanMurzak.Unity.MCP
 {
-    public interface IMcpClient
+    public partial class UnityMcpPluginEditor : UnityMcpPlugin
     {
-        bool IsConnected { get; }
-        Task<bool> ConnectAsync(string serverUrl);
-        Task DisconnectAsync();
-        Task<T> SendRequestAsync<T>(McpRequest request);
-        Task SendNotificationAsync(McpNotification notification);
-    }
-    
-    public class McpClient : IMcpClient
-    {
-        public static McpClient Instance { get; }
-        // Implementation details...
+        public static bool HasInstance { get; }
+        public static UnityMcpPluginEditor Instance { get; }
+
+        // Editor-specific
+        public void Validate();
+        public void Save();
+        public static UnityConnectionConfig GetOrCreateConfig(out bool wasCreated);
     }
 }
 ```
 
-### Tool Registration System
+### UnityMcpPluginRuntime
 
-#### McpToolRegistry Class
-Manages tool discovery and registration.
+Runtime singleton for game builds, separate from the editor connection:
 
 ```csharp
-namespace Unity.MCP.Plugin.Tools
+namespace com.IvanMurzak.Unity.MCP
 {
-    public class McpToolRegistry
+    public partial class UnityMcpPluginRuntime : UnityMcpPlugin
     {
-        public static McpToolRegistry Instance { get; }
-        
-        public IReadOnlyList<McpToolInfo> RegisteredTools { get; }
-        
-        public void RegisterTool(Type toolType);
-        public void UnregisterTool(Type toolType);
-        public McpToolInfo GetTool(string toolName);
-        public Task<string> ExecuteToolAsync(string toolName, Dictionary<string, object> parameters);
+        public static UnityMcpPluginRuntime Initialize();
     }
 }
 ```
 
-#### Tool Information Structure
+## Attribute-Based Registration
+
+Unity-MCP uses six attributes for registering tools, prompts, and resources. All are discovered at startup via assembly scanning.
+
+### Tool Attributes
+
+| Attribute | Target | Purpose |
+|-----------|--------|---------|
+| `[McpPluginToolType]` | Class | Marks a class as containing MCP tools |
+| `[McpPluginTool]` | Method | Marks a method as a callable MCP tool |
+
+### Prompt Attributes
+
+| Attribute | Target | Purpose |
+|-----------|--------|---------|
+| `[McpPluginPromptType]` | Class | Marks a class as containing MCP prompts |
+| `[McpPluginPrompt]` | Method | Marks a method as an MCP prompt |
+
+### Resource Attributes
+
+| Attribute | Target | Purpose |
+|-----------|--------|---------|
+| `[McpPluginResourceType]` | Class | Marks a class as containing MCP resources |
+| `[McpPluginResource]` | Method | Marks a method as an MCP resource endpoint |
+
+## Tool Development
+
+### Partial Class Pattern
+
+Each tool category is a `partial` class with one operation per file. This keeps files focused and allows the class to share error helpers and constants:
+
+```
+Tool_Assets.cs                    — [McpPluginToolType], shared Error class
+Tool_Assets.Find.cs               — assets-find tool
+Tool_Assets.GetData.cs            — assets-get-data tool
+Tool_Assets.Modify.cs             — assets-modify tool
+Tool_Assets.Move.cs               — assets-move tool
+...
+```
+
+### Writing a Tool
+
 ```csharp
-namespace Unity.MCP.Plugin.Tools
+#nullable enable
+using System.ComponentModel;
+using com.IvanMurzak.McpPlugin;
+
+namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [Serializable]
-    public class McpToolInfo
+    [McpPluginToolType]
+    public partial class Tool_Example
     {
-        public string Name { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public string Category { get; set; }
-        public McpToolParameter[] Parameters { get; set; }
-        public Type ImplementationType { get; set; }
-    }
-    
-    [Serializable]
-    public class McpToolParameter
-    {
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public Type Type { get; set; }
-        public bool IsOptional { get; set; }
-        public object DefaultValue { get; set; }
+        [McpPluginTool
+        (
+            "example-do-something",
+            Title = "Example / Do Something",
+            ReadOnlyHint = true,
+            IdempotentHint = true
+        )]
+        [Description("Does something useful in the Unity Editor.")]
+        public string DoSomething
+        (
+            [Description("Name of the target object.")]
+            string name,
+
+            [Description("Optional limit for results.")]
+            int maxResults = 10
+        )
+        {
+            return MainThread.Instance.Run(() =>
+            {
+                // All Unity API calls MUST run on the main thread
+                var go = GameObject.Find(name);
+                if (go == null)
+                    throw new System.ArgumentException($"GameObject '{name}' not found.");
+
+                return $"Found: {go.name}";
+            });
+        }
     }
 }
 ```
 
-### Threading Utilities
+Key conventions:
 
-#### MainThread Helper
-Ensures Unity API calls execute on the main thread.
+- **Namespace**: `com.IvanMurzak.Unity.MCP.Editor.API`
+- **`#nullable enable`** at the top of every file
+- **Tool ID**: kebab-case with category prefix (e.g., `gameobject-create`, `assets-find`)
+- **`[Description]`** on both the method (for the AI) and each parameter
+- **`MainThread.Instance.Run()`**: Required wrapper for any Unity API call
+
+### Tool Hints
+
+The `[McpPluginTool]` attribute supports several hint properties:
+
+| Hint | Type | Description |
+|------|------|-------------|
+| `ReadOnlyHint` | bool | Tool only reads data, does not modify state |
+| `IdempotentHint` | bool | Calling repeatedly with same args produces same result |
+| `DestructiveHint` | bool | Tool deletes or irreversibly modifies data |
+| `OpenWorldHint` | bool | Tool may interact with external systems or trigger domain reloads |
+
+### Return Format
+
+Tools return structured data that gets serialized to JSON. For simple status messages, prefix with `[Success]` or `[Error]`:
 
 ```csharp
-namespace Unity.MCP.Plugin.Threading
-{
-    public class MainThread : MonoBehaviour
-    {
-        public static MainThread Instance { get; }
-        
-        public T Run<T>(Func<T> function);
-        public void Run(Action action);
-        public Task<T> RunAsync<T>(Func<T> function);
-        public Task RunAsync(Action action);
-    }
-}
+return "[Success] Created GameObject 'Player' at (0, 0, 0)";
+return "[Error] GameObject name cannot be null or empty";
 ```
 
-**Usage Example**:
+For complex returns, tools return typed objects (e.g., `GameObjectRef`, `AssetObjectRef`, `SerializedMember`, `SceneData`) that are automatically serialized.
+
+### Thread Safety
+
+All Unity API calls must execute on the main thread. Use the `MainThread` utility:
+
 ```csharp
-// Execute Unity API call on main thread from background thread
+// Synchronous (blocks until complete)
 var result = MainThread.Instance.Run(() =>
 {
-    var obj = new GameObject("MyObject");
-    obj.transform.position = Vector3.up * 5;
-    return obj.name;
+    return new GameObject("MyObject");
+});
+
+// Asynchronous
+MainThread.Instance.RunAsync(async () =>
+{
+    await Task.Yield();
+    // Unity operations here
 });
 ```
 
-### Event System
+## Prompt Development
 
-#### McpEventManager
-Handles MCP-related events and notifications.
+### Writing a Prompt
 
 ```csharp
-namespace Unity.MCP.Plugin.Events
+#nullable enable
+using System.ComponentModel;
+using com.IvanMurzak.McpPlugin;
+using com.IvanMurzak.McpPlugin.Common.Model;
+
+namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    public class McpEventManager
+    [McpPluginPromptType]
+    public partial class Prompt_MyCategory
     {
-        public static McpEventManager Instance { get; }
-        
-        public event Action<McpToolExecutedEventArgs> ToolExecuted;
-        public event Action<McpConnectionEventArgs> ConnectionChanged;
-        public event Action<McpErrorEventArgs> ErrorOccurred;
-        
-        public void RaiseToolExecuted(string toolName, object parameters, string result);
-        public void RaiseConnectionChanged(bool isConnected);
-        public void RaiseError(string message, Exception exception = null);
+        [McpPluginPrompt(Name = "my-prompt-name", Role = Role.User)]
+        [Description("Human-readable description of what this prompt guides the AI to do.")]
+        public string MyPrompt()
+        {
+            return "Instruction text that the AI will receive as a user message.";
+        }
     }
 }
 ```
 
-## 🌐 MCP Server API
+Prompts return a string that becomes the user-role message content. The `[Description]` is shown in the prompt listing for AI clients to browse.
 
-### HTTP Transport Protocol
+## Resource Development
 
-#### Base URL Structure
-```
-http://localhost:8080/mcp/{endpoint}
-```
+### Writing a Resource
 
-#### Authentication
-```http
-Authorization: Bearer <api-key>  # If authentication enabled
-Content-Type: application/json
-```
+```csharp
+#nullable enable
+using com.IvanMurzak.McpPlugin;
+using com.IvanMurzak.McpPlugin.Common;
+using com.IvanMurzak.McpPlugin.Common.Model;
 
-### Core Endpoints
-
-#### Health Check
-```http
-GET /health
-```
-
-**Response**:
-```json
+namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-  "status": "healthy",
-  "timestamp": "2024-01-15T10:30:00Z",
-  "version": "1.0.0",
-  "uptime": 3600,
-  "connections": {
-    "unity": true,
-    "clients": 2
-  }
-}
-```
-
-#### Server Information
-```http
-GET /mcp/info
-```
-
-**Response**:
-```json
-{
-  "name": "Unity-MCP Server",
-  "version": "1.0.0",
-  "description": "Model Context Protocol server for Unity Engine",
-  "author": "IvanMurzak",
-  "homepage": "https://github.com/IvanMurzak/Unity-MCP",
-  "protocolVersion": "2024-11-05"
-}
-```
-
-#### List Available Tools
-```http
-GET /mcp/tools
-```
-
-**Response**:
-```json
-{
-  "tools": [
+    [McpPluginResourceType]
+    public partial class Resource_Example
     {
-      "name": "CreateGameObject",
-      "description": "Create a new GameObject in the Unity scene",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Name for the new GameObject"
-          },
-          "position": {
-            "type": "object",
-            "description": "World position for the GameObject"
-          }
-        },
-        "required": ["name"]
-      }
+        [McpPluginResource
+        (
+            Name = "Example Resource",
+            Route = "example://data/{id}",
+            MimeType = Consts.MimeType.TextJson,
+            ListResources = nameof(ListAll),
+            Description = "Get example data by ID."
+        )]
+        public ResponseResourceContent[] GetById(string uri, string id)
+        {
+            return MainThread.Instance.Run(() =>
+            {
+                return ResponseResourceContent.CreateText(
+                    uri: uri,
+                    mimeType: Consts.MimeType.TextJson,
+                    text: "{ \"data\": \"value\" }"
+                ).MakeArray();
+            });
+        }
+
+        public ResponseListResource[] ListAll() => MainThread.Instance.Run(() =>
+        {
+            return new[]
+            {
+                new ResponseListResource(
+                    uri: "example://data/1",
+                    name: "Item 1",
+                    enabled: true,
+                    mimeType: Consts.MimeType.TextJson)
+            };
+        });
     }
-  ]
 }
 ```
 
-#### Execute Tool
-```http
-POST /mcp/tools/call
+The existing resource `gameobject://currentScene/{path}` lists all GameObjects in the active scene and returns serialized component data for a specific GameObject path.
+
+## Object Reference Hierarchy
+
+Unity-MCP uses a hierarchy of reference types to identify Unity objects across the plugin-server boundary:
+
+```
+ObjectRef (base — contains InstanceID)
+├── AssetObjectRef (+ AssetPath, AssetGuid, AssetType)
+│   └── GameObjectRef (+ Path, Name)
+├── ComponentRef (+ Index, TypeName)
+└── SceneRef (+ Path, BuildIndex)
 ```
 
-**Request**:
-```json
-{
-  "method": "tools/call",
-  "params": {
-    "name": "CreateGameObject",
-    "arguments": {
-      "name": "MyObject",
-      "position": {"x": 0, "y": 5, "z": 0}
-    }
-  }
-}
+Supporting types include `GameObjectData`, `ComponentData`, `SceneData`, plus `*Shallow` and `*List` variants. All implement `IsValid(out string? error)` for validation.
+
+## Configuration
+
+### Plugin Configuration
+
+The plugin configuration file is stored at:
+
+```
+Assets/Resources/AI-Game-Developer-Config.json
 ```
 
-**Response**:
-```json
-{
-  "content": [
-    {
-      "type": "text",
-      "text": "[Success] Created GameObject 'MyObject' at position (0, 5, 0)"
-    }
-  ]
-}
-```
+It stores: host, timeout, transport method, log level, keep-alive setting, and per-feature enable/disable for all tools, prompts, and resources.
 
-### STDIO Transport Protocol
+### Connection Config
 
-#### Message Format
-Unity-MCP follows the JSON-RPC 2.0 specification over STDIO.
+The `UnityConnectionConfig` class holds connection parameters:
 
-**Request Message**:
+- **Host**: Default `localhost`
+- **Port**: Deterministic from project path (SHA256 hash mapped to 50000-59999)
+- **Token**: Cryptographically random URL-safe token for authentication
+- **Transport**: `streamableHttp` (default) or `stdio`
+
+### Server Binary
+
+The MCP Server binary is automatically downloaded from GitHub releases to `Library/mcp-server/{platform}/` (win-x64, osx-x64, linux-x64). The plugin auto-starts it on editor load via `[InitializeOnLoad]`.
+
+## MCP Protocol Messages
+
+Unity-MCP follows the JSON-RPC 2.0 specification over stdio:
+
+**Tool Call Request**:
 ```json
 {
   "jsonrpc": "2.0",
   "id": 1,
   "method": "tools/call",
   "params": {
-    "name": "CreateGameObject",
+    "name": "gameobject-create",
     "arguments": {
-      "name": "TestObject"
+      "name": "Player",
+      "position": {"x": 0, "y": 1, "z": 0},
+      "primitiveType": "Cube"
     }
   }
 }
 ```
 
-**Response Message**:
+**Tool Call Response**:
 ```json
 {
   "jsonrpc": "2.0",
@@ -323,591 +385,25 @@ Unity-MCP follows the JSON-RPC 2.0 specification over STDIO.
     "content": [
       {
         "type": "text",
-        "text": "[Success] GameObject created successfully"
+        "text": "{\"instanceID\":12345,\"name\":\"Player\",\"path\":\"Player\"}"
       }
     ]
   }
 }
 ```
 
-**Notification Message**:
-```json
-{
-  "jsonrpc": "2.0",
-  "method": "notifications/initialized"
-}
-```
+## Coding Conventions
 
-### WebSocket Support (Future)
-
-#### Connection Establishment
-```javascript
-const ws = new WebSocket('ws://localhost:8080/mcp/ws');
-
-ws.onopen = function() {
-    // Send initialization message
-    ws.send(JSON.stringify({
-        type: 'initialize',
-        clientInfo: {
-            name: 'Custom MCP Client',
-            version: '1.0.0'
-        }
-    }));
-};
-
-ws.onmessage = function(event) {
-    const message = JSON.parse(event.data);
-    // Handle MCP messages
-};
-```
-
-## 🛠️ Tool Development API
-
-### Attribute System
-
-#### McpPluginToolType Attribute
-Marks classes as tool containers.
-
-```csharp
-namespace Unity.MCP.Common.Attributes
-{
-    [AttributeUsage(AttributeTargets.Class)]
-    public class McpPluginToolTypeAttribute : Attribute
-    {
-        public string Category { get; set; }
-        public string Description { get; set; }
-        public int Priority { get; set; } = 0;
-    }
-}
-```
-
-#### McpPluginTool Attribute
-Marks methods as executable tools.
-
-```csharp
-namespace Unity.MCP.Common.Attributes
-{
-    [AttributeUsage(AttributeTargets.Method)]
-    public class McpPluginToolAttribute : Attribute
-    {
-        public string Name { get; }
-        public string Title { get; set; }
-        public string Category { get; set; }
-        public bool IsAsync { get; set; } = false;
-        public int TimeoutMs { get; set; } = 30000;
-        
-        public McpPluginToolAttribute(string name)
-        {
-            Name = name;
-        }
-    }
-}
-```
-
-### Parameter Validation
-
-#### Parameter Types
-Supported parameter types for tool methods:
-
-```csharp
-// Basic Types
-public string ToolWithBasicTypes(
-    string text,           // String input
-    int number,           // Integer values
-    float precision,      // Floating point
-    bool enabled,         // Boolean flags
-    Vector3 position,     // Unity Vector3
-    Color color,          // Unity Color
-    Transform transform   // Unity objects
-)
-
-// Collections
-public string ToolWithCollections(
-    string[] textArray,           // Arrays
-    List<int> numberList,        // Generic lists
-    Dictionary<string, object> data  // Dictionaries
-)
-
-// Optional Parameters
-public string ToolWithOptionals(
-    string required,              // Required parameter
-    string optional = "default", // Optional with default
-    int? optionalNumber = null   // Optional nullable
-)
-```
-
-#### Validation Attributes
-```csharp
-namespace Unity.MCP.Common.Validation
-{
-    [AttributeUsage(AttributeTargets.Parameter)]
-    public class ValidateRangeAttribute : Attribute
-    {
-        public double Min { get; }
-        public double Max { get; }
-        
-        public ValidateRangeAttribute(double min, double max)
-        {
-            Min = min;
-            Max = max;
-        }
-    }
-    
-    [AttributeUsage(AttributeTargets.Parameter)]
-    public class ValidateNotNullAttribute : Attribute { }
-    
-    [AttributeUsage(AttributeTargets.Parameter)]
-    public class ValidateRegexAttribute : Attribute
-    {
-        public string Pattern { get; }
-        
-        public ValidateRegexAttribute(string pattern)
-        {
-            Pattern = pattern;
-        }
-    }
-}
-```
-
-**Usage Example**:
-```csharp
-[McpPluginTool("CreateObjectWithValidation")]
-public string CreateObjectWithValidation(
-    [ValidateNotNull]
-    [Description("Name of the GameObject to create")]
-    string name,
-    
-    [ValidateRange(-100, 100)]
-    [Description("X coordinate (-100 to 100)")]
-    float x,
-    
-    [ValidateRegex(@"^[A-Za-z]+$")]
-    [Description("Tag name (letters only)")]
-    string tag = "Untagged"
-)
-{
-    return MainThread.Instance.Run(() =>
-    {
-        var obj = new GameObject(name);
-        obj.transform.position = new Vector3(x, 0, 0);
-        obj.tag = tag;
-        return $"[Success] Created {name} at ({x}, 0, 0) with tag {tag}";
-    });
-}
-```
-
-### Tool Base Classes
-
-#### McpToolBase Abstract Class
-Base class for complex tools.
-
-```csharp
-namespace Unity.MCP.Plugin.Tools
-{
-    public abstract class McpToolBase
-    {
-        protected virtual void OnBeforeExecute(string toolName, Dictionary<string, object> parameters) { }
-        protected virtual void OnAfterExecute(string toolName, string result) { }
-        protected virtual void OnError(string toolName, Exception exception) { }
-        
-        protected T GetParameter<T>(Dictionary<string, object> parameters, string name, T defaultValue = default)
-        {
-            if (parameters.TryGetValue(name, out var value))
-            {
-                return (T)Convert.ChangeType(value, typeof(T));
-            }
-            return defaultValue;
-        }
-        
-        protected void ValidateParameter(object value, string parameterName)
-        {
-            if (value == null)
-                throw new ArgumentNullException(parameterName);
-        }
-    }
-}
-```
-
-**Usage Example**:
-```csharp
-[McpPluginToolType(Category = "Custom")]
-public class CustomToolBase : McpToolBase
-{
-    protected override void OnBeforeExecute(string toolName, Dictionary<string, object> parameters)
-    {
-        Debug.Log($"Executing tool: {toolName}");
-        base.OnBeforeExecute(toolName, parameters);
-    }
-    
-    [McpPluginTool("CustomOperation")]
-    public string CustomOperation(string input)
-    {
-        return MainThread.Instance.Run(() =>
-        {
-            // Custom Unity operations
-            return "[Success] Operation completed";
-        });
-    }
-}
-```
-
-## ⚙️ Configuration API
-
-### Settings Management
-
-#### McpPluginSettings Class
-Manages Unity Plugin configuration.
-
-```csharp
-namespace Unity.MCP.Plugin.Configuration
-{
-    public class McpPluginSettings : ScriptableObject
-    {
-        public static McpPluginSettings Instance { get; }
-        
-        [Header("Connection Settings")]
-        public string ServerUrl = "http://localhost";
-        public int ServerPort = 8080;
-        public bool AutoConnect = true;
-        public int ConnectionTimeoutMs = 10000;
-        public int ReconnectIntervalMs = 5000;
-        public int MaxReconnectAttempts = 5;
-        
-        [Header("Performance Settings")]
-        public bool EnableThreading = true;
-        public int BatchSize = 100;
-        public int UpdateFrequencyHz = 30;
-        public int MemoryLimitMB = 256;
-        
-        [Header("Debug Settings")]
-        public bool VerboseLogging = false;
-        public bool LogNetworkTraffic = false;
-        public bool PerformanceMonitoring = false;
-        
-        public void SaveSettings();
-        public void LoadSettings();
-        public void ResetToDefaults();
-    }
-}
-```
-
-#### Server Configuration Interface
-```csharp
-namespace Unity.MCP.Server.Configuration
-{
-    public interface IServerConfiguration
-    {
-        int Port { get; set; }
-        string Host { get; set; }
-        string ClientTransport { get; set; }
-        int PluginTimeout { get; set; }
-        int MaxConnections { get; set; }
-        string LogLevel { get; set; }
-        bool EnableCors { get; set; }
-        bool EnableSsl { get; set; }
-        string SslCertPath { get; set; }
-        string SslKeyPath { get; set; }
-    }
-}
-```
-
-### Environment Configuration
-
-#### Configuration Sources
-Priority order for configuration loading:
-1. Command-line arguments
-2. Environment variables  
-3. Configuration files
-4. Default values
-
-```csharp
-namespace Unity.MCP.Server.Configuration
-{
-    public class ConfigurationBuilder
-    {
-        public static IServerConfiguration Build()
-        {
-            var config = new ServerConfiguration();
-            
-            // Load from environment variables
-            LoadFromEnvironment(config);
-            
-            // Override with command line args
-            LoadFromCommandLine(config);
-            
-            // Load from config file if specified
-            LoadFromConfigFile(config);
-            
-            return config;
-        }
-    }
-}
-```
-
-## 🔍 Error Handling API
-
-### Exception Types
-
-#### McpException Hierarchy
-```csharp
-namespace Unity.MCP.Common.Exceptions
-{
-    public abstract class McpException : Exception
-    {
-        public string ErrorCode { get; }
-        public Dictionary<string, object> ErrorData { get; }
-        
-        protected McpException(string errorCode, string message, Exception innerException = null)
-            : base(message, innerException)
-        {
-            ErrorCode = errorCode;
-            ErrorData = new Dictionary<string, object>();
-        }
-    }
-    
-    public class McpConnectionException : McpException
-    {
-        public McpConnectionException(string message, Exception innerException = null)
-            : base("CONNECTION_ERROR", message, innerException) { }
-    }
-    
-    public class McpToolExecutionException : McpException
-    {
-        public string ToolName { get; }
-        
-        public McpToolExecutionException(string toolName, string message, Exception innerException = null)
-            : base("TOOL_EXECUTION_ERROR", message, innerException)
-        {
-            ToolName = toolName;
-        }
-    }
-    
-    public class McpValidationException : McpException
-    {
-        public string ParameterName { get; }
-        
-        public McpValidationException(string parameterName, string message)
-            : base("VALIDATION_ERROR", message)
-        {
-            ParameterName = parameterName;
-        }
-    }
-}
-```
-
-### Error Response Format
-
-#### Standard Error Response
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "error": {
-    "code": -32603,
-    "message": "Internal error",
-    "data": {
-      "errorType": "McpToolExecutionException",
-      "errorCode": "TOOL_EXECUTION_ERROR", 
-      "toolName": "CreateGameObject",
-      "details": "GameObject name cannot be null or empty"
-    }
-  }
-}
-```
-
-## 📊 Performance Monitoring API
-
-### Metrics Collection
-
-#### McpMetrics Class
-```csharp
-namespace Unity.MCP.Plugin.Monitoring
-{
-    public class McpMetrics
-    {
-        public static McpMetrics Instance { get; }
-        
-        public long TotalToolExecutions { get; }
-        public long SuccessfulExecutions { get; }
-        public long FailedExecutions { get; }
-        public TimeSpan AverageExecutionTime { get; }
-        public long ActiveConnections { get; }
-        public long TotalMemoryUsage { get; }
-        
-        public void RecordToolExecution(string toolName, TimeSpan executionTime, bool success);
-        public void RecordConnectionEvent(bool connected);
-        public void RecordMemoryUsage(long bytes);
-        
-        public Dictionary<string, object> GetMetricsSnapshot();
-        public void ResetMetrics();
-    }
-}
-```
-
-### Performance Profiling
-
-#### Tool Performance Profiler
-```csharp
-[McpPluginTool("ProfiledTool")]
-public string ProfiledTool(string input)
-{
-    using (var profiler = new McpToolProfiler("ProfiledTool"))
-    {
-        return MainThread.Instance.Run(() =>
-        {
-            profiler.BeginSection("Unity Operations");
-            
-            // Unity API calls
-            var obj = new GameObject(input);
-            
-            profiler.EndSection("Unity Operations");
-            profiler.BeginSection("Processing");
-            
-            // Additional processing
-            var result = ProcessInput(input);
-            
-            profiler.EndSection("Processing");
-            
-            return result;
-        });
-    }
-}
-```
-
-## 🧪 Testing API
-
-### Test Utilities
-
-#### McpTestFramework
-```csharp
-namespace Unity.MCP.Testing
-{
-    public class McpTestFramework
-    {
-        public static McpTestFramework Instance { get; }
-        
-        public async Task<string> ExecuteToolAsync(string toolName, object parameters);
-        public async Task<bool> ConnectToTestServerAsync();
-        public void MockUnityApi(Action mockSetup);
-        public void ResetMocks();
-    }
-}
-```
-
-#### Integration Test Base Class
-```csharp
-namespace Unity.MCP.Testing
-{
-    public abstract class McpIntegrationTestBase
-    {
-        protected McpTestFramework TestFramework { get; }
-        
-        [SetUp]
-        public virtual async Task SetUp()
-        {
-            await TestFramework.ConnectToTestServerAsync();
-        }
-        
-        [TearDown]
-        public virtual void TearDown()
-        {
-            TestFramework.ResetMocks();
-        }
-        
-        protected async Task<string> ExecuteTool(string toolName, object parameters)
-        {
-            return await TestFramework.ExecuteToolAsync(toolName, parameters);
-        }
-    }
-}
-```
-
-## 📚 Code Examples
-
-### Complete Tool Implementation
-```csharp
-using Unity.MCP.Common.Attributes;
-using Unity.MCP.Plugin.Threading;
-using UnityEngine;
-using System.ComponentModel;
-
-[McpPluginToolType(Category = "GameObject Management")]
-public class ExampleGameObjectTool
-{
-    [McpPluginTool(
-        "CreateAndConfigureObject",
-        Title = "Create and configure a GameObject with components"
-    )]
-    [Description("Creates a new GameObject and adds specified components with configuration")]
-    public string CreateAndConfigureObject(
-        [Description("Name of the GameObject to create")]
-        string name,
-        
-        [Description("World position for the GameObject")]
-        Vector3 position = default,
-        
-        [Description("Components to add (e.g., 'Rigidbody,BoxCollider')")]
-        string components = "",
-        
-        [Description("Whether to add a MeshRenderer for visibility")]
-        bool addRenderer = true
-    )
-    {
-        if (string.IsNullOrEmpty(name))
-            return "[Error] GameObject name cannot be null or empty";
-            
-        return MainThread.Instance.Run(() =>
-        {
-            try
-            {
-                // Create GameObject
-                var obj = new GameObject(name);
-                obj.transform.position = position;
-                
-                // Add renderer if requested
-                if (addRenderer)
-                {
-                    var meshRenderer = obj.AddComponent<MeshRenderer>();
-                    var meshFilter = obj.AddComponent<MeshFilter>();
-                    meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-                    
-                    // Create and assign material
-                    var material = new Material(Shader.Find("Standard"));
-                    material.color = Color.white;
-                    meshRenderer.material = material;
-                }
-                
-                // Add specified components
-                if (!string.IsNullOrEmpty(components))
-                {
-                    var componentNames = components.Split(',');
-                    foreach (var componentName in componentNames)
-                    {
-                        var trimmedName = componentName.Trim();
-                        var componentType = System.Type.GetType($"UnityEngine.{trimmedName}, UnityEngine");
-                        
-                        if (componentType != null && typeof(Component).IsAssignableFrom(componentType))
-                        {
-                            obj.AddComponent(componentType);
-                        }
-                        else
-                        {
-                            Debug.LogWarning($"Component type '{trimmedName}' not found");
-                        }
-                    }
-                }
-                
-                return $"[Success] Created GameObject '{name}' at {position} with {obj.GetComponents<Component>().Length} components";
-            }
-            catch (System.Exception ex)
-            {
-                return $"[Error] Failed to create GameObject: {ex.Message}";
-            }
-        });
-    }
-}
-```
+| Convention | Detail |
+|------------|--------|
+| Nullable | `#nullable enable` at top of every file |
+| Copyright | Box comment header in every file |
+| Partial classes | One operation per file (e.g., `Tool_GameObject.Create.cs`) |
+| Tool names | kebab-case with category prefix |
+| Namespace | `com.IvanMurzak.Unity.MCP.[Tier].[Component]` |
+| Thread safety | `MainThread.Instance.Run()` / `RunAsync()` for all Unity API |
+| Descriptions | `[System.ComponentModel.Description]` on methods and parameters |
 
 ---
 
-**Need more technical details?** Check the source code on [GitHub](https://github.com/IvanMurzak/Unity-MCP) or explore our [Examples & Tutorials](Examples-and-Tutorials) for practical API usage examples!
+For the full list of available tools, prompts, and resources, see the [AI Tools Reference](AI-Tools-Reference).

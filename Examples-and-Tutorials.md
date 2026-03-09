@@ -1,543 +1,265 @@
-# Examples & Tutorials
+# Examples and Tutorials
 
-Learn Unity-MCP through hands-on examples and step-by-step tutorials. From basic concepts to advanced techniques, these practical guides will help you master AI-assisted Unity development.
+Practical workflows using Unity-MCP's 52 tools, 48 prompts, and 1 resource. All examples show what you can ask your AI client to do once Unity-MCP is connected.
 
-## 🎯 Getting Started Examples
+## Getting Started
 
-### Example 1: Your First AI-Created GameObject
+### Prerequisites
 
-**Goal**: Ask AI to create a simple cube in your Unity scene.
+1. Unity 2022.3+ with Unity-MCP plugin installed
+2. Open `Window > AI Game Developer` and verify the connection is active
+3. Your AI client (Claude Desktop, Cursor, VS Code Copilot, etc.) configured and connected
 
-**Setup**:
-1. Open Unity with an empty scene
-2. Ensure Unity-MCP is connected
-3. Open your AI client (Claude Desktop, VS Code, etc.)
+### Understanding Tool Names
 
-**AI Prompt**:
-```
-"Create a red cube at position (0, 5, 0) in the Unity scene"
-```
+Unity-MCP tools use **kebab-case** names with a category prefix. For example:
+- `gameobject-create` -- creates a new GameObject
+- `assets-find` -- searches the asset database
+- `scene-save` -- saves the current scene
 
-**Expected Result**:
-- A new GameObject named "Cube" appears in the scene
-- Positioned at coordinates (0, 5, 0)
-- Has a red material applied
-- Includes MeshRenderer, MeshFilter, and BoxCollider components
+Your AI client calls these tools automatically based on your natural language requests.
 
-**What You'll Learn**:
-- Basic AI communication with Unity
-- How AI interprets spatial coordinates
-- Component creation and configuration
+## Workflow 1: Setting Up a Scene
 
-### Example 2: Creating a Simple Player Controller
+Ask your AI client:
 
-**Goal**: Have AI create a basic player character with movement.
+> "Create a new scene called 'Level01', then add a ground plane at the origin scaled to (20, 1, 20), a directional light angled downward, and a camera at position (0, 10, -10) looking at the center."
 
-**AI Prompt**:
-```
-"Create a player GameObject with:
-1. A capsule mesh as the visual representation
-2. A CharacterController component for movement
-3. A C# script called 'PlayerMovement' that handles WASD movement
-4. Position the player at (0, 1, 0)"
-```
+Behind the scenes, the AI will use:
+- `scene-create` to create the new scene
+- `gameobject-create` to create the ground plane (with `primitiveType: Plane`), light, and camera
+- `gameobject-component-add` to add a Light component and configure it
+- `gameobject-modify` to set transforms, names, and properties
+- `scene-save` to save the result
 
-**Extended Prompt for Movement Script**:
-```
-"Add the following features to the PlayerMovement script:
-- Move forward/backward with W/S keys
-- Strafe left/right with A/D keys
-- Jump with Space key (if grounded)
-- Mouse look for camera rotation
-- Movement speed of 5 units per second"
-```
+### Organizing the Hierarchy
 
-**What You'll Learn**:
-- Multi-step AI instructions
-- Script creation and component attachment
-- Input handling setup
-- Physics integration basics
+> "Organize the scene hierarchy: create empty parent GameObjects named 'Environment', 'Lighting', and 'Cameras'. Move the ground under Environment, the directional light under Lighting, and the camera under Cameras."
 
-### Example 3: Building a Simple Scene
+This uses:
+- `gameobject-create` for the empty parent objects
+- `gameobject-set-parent` to reparent objects
+- `gameobject-find` to locate existing objects by name
 
-**Goal**: Create a basic game environment using AI.
+## Workflow 2: Creating GameObjects with Components
 
-**AI Prompt Sequence**:
-```
-1. "Create a ground plane at (0, 0, 0) scaled to (10, 1, 10) with a grass texture"
+> "Create a player character: a capsule named 'Player' at position (0, 1, 0) with a Rigidbody (no angular rotation on X and Z), a CapsuleCollider, and tag it as 'Player'."
 
-2. "Add 5 trees randomly positioned on the ground plane using primitive cylinders for trunks and spheres for foliage"
+This uses:
+- `gameobject-create` with `primitiveType: Capsule`
+- `gameobject-component-add` for Rigidbody and CapsuleCollider
+- `gameobject-component-modify` to configure Rigidbody constraints
+- `gameobject-modify` to set the tag
 
-3. "Create a directional light positioned above the scene with warm sunlight color"
+### Inspecting Components
 
-4. "Add a main camera positioned at (0, 3, -5) looking toward the center of the scene"
+> "Show me all components on the Player GameObject and their property values."
 
-5. "Create a skybox with a pleasant daytime atmosphere"
-```
+This uses:
+- `gameobject-find` to locate the Player
+- `gameobject-component-list-all` to list all components
+- `gameobject-component-get` to read property values of each component
 
-**What You'll Learn**:
-- Scene composition with AI
-- Environmental setup
-- Lighting configuration
-- Camera positioning and framing
+### Modifying Component Properties
 
-## 🏗️ Intermediate Tutorials
+> "Set the Rigidbody mass to 2, drag to 0.5, and freeze rotation on X and Z axes."
 
-### Tutorial 1: AI-Assisted Level Design
+This uses:
+- `gameobject-component-modify` with the specific property values in JSON format
 
-**Objective**: Create a platformer level using AI assistance.
+## Workflow 3: Managing Assets
 
-#### Step 1: Define the Level Structure
-**AI Prompt**:
-```
-"Create a 2D platformer level with:
-- A ground platform from (-10, 0, 0) to (10, 0, 0)
-- 3 floating platforms at different heights
-- 2 moving platforms that oscillate vertically
-- A goal area at the end with a different color"
-```
+### Searching and Browsing
 
-#### Step 2: Add Interactive Elements
-**AI Prompt**:
-```
-"Add the following interactive elements to the level:
-- 5 collectible coins positioned above platforms
-- 2 enemy spawners with basic AI patrolling
-- 1 checkpoint halfway through the level
-- Jump pads that boost the player upward"
-```
+> "Find all prefabs in the project that contain 'Enemy' in the name."
 
-#### Step 3: Polish and Effects
-**AI Prompt**:
-```
-"Enhance the level with:
-- Particle effects for coin collection
-- Sound triggers for different areas
-- Background decorative elements
-- Animated elements like rotating platforms"
-```
+Uses `assets-find` with filter `t:Prefab Enemy`.
 
-**Learning Outcomes**:
-- Complex scene construction
-- Game mechanics implementation
-- Audio and visual effects integration
-- Iterative design process with AI
+> "Find all materials using the Standard shader."
 
-### Tutorial 2: Procedural Content Generation
+Uses `assets-find` with filter `t:Material` and then `assets-get-data` to inspect shader references.
 
-**Objective**: Use AI to create procedural generation tools.
+### Creating Materials
 
-#### Step 1: Create a Room Generator Tool
-**Custom Tool Development**:
+> "Create a red metallic material called 'PlayerMaterial' at Assets/Materials/ using the Universal Render Pipeline/Lit shader."
+
+Uses:
+- `assets-create-folder` to ensure `Assets/Materials/` exists
+- `assets-material-create` to create the material with the specified shader
+- `assets-modify` to set color and metallic properties
+
+### Working with Prefabs
+
+> "Save the Player GameObject as a prefab at Assets/Prefabs/Player.prefab."
+
+Uses:
+- `assets-create-folder` to ensure `Assets/Prefabs/` exists
+- `assets-prefab-create` to save the GameObject as a prefab
+
+> "Instantiate the Enemy prefab from Assets/Prefabs/Enemy.prefab at positions (5, 0, 0), (-5, 0, 0), and (0, 0, 5)."
+
+Uses `assets-prefab-instantiate` three times with different positions.
+
+### Editing Prefabs
+
+> "Open the Player prefab for editing and add an AudioSource component, then save and close."
+
+Uses:
+- `assets-prefab-open` to enter prefab editing mode
+- `gameobject-component-add` to add the AudioSource
+- `assets-prefab-save` to save changes
+- `assets-prefab-close` to exit prefab editing mode
+
+## Workflow 4: Writing and Managing Scripts
+
+### Creating a Script
+
+> "Create a C# MonoBehaviour script at Assets/Scripts/PlayerMovement.cs with WASD movement, jumping with Space, and a configurable speed field."
+
+Uses `script-update-or-create` with the full C# source code.
+
+### Reading an Existing Script
+
+> "Show me the contents of Assets/Scripts/PlayerMovement.cs."
+
+Uses `script-read` to return the file contents.
+
+### Executing Code at Runtime
+
+> "Execute a script that logs all GameObjects in the scene with their world positions."
+
+Uses `script-execute` to compile and run C# code dynamically via Roslyn. The script runs in the editor context and can access the full Unity API.
+
+## Workflow 5: Taking Screenshots
+
+> "Take a screenshot from the Scene View so I can see the current layout."
+
+Uses `screenshot-scene-view`. The image is returned directly to the AI client for visual inspection.
+
+> "Take a screenshot from the Main Camera at 1920x1080 resolution."
+
+Uses `screenshot-camera` with the specified resolution.
+
+> "Capture the Game View to see how the UI looks."
+
+Uses `screenshot-game-view`.
+
+Screenshots are especially useful for iterative visual work -- the AI can see the result and suggest adjustments.
+
+## Workflow 6: Running Tests
+
+> "Run all EditMode tests and tell me if anything fails."
+
+Uses `tests-run` to execute the test suite. Results are returned with pass/fail status and error details.
+
+> "Run only the tests in the 'PlayerMovement' category."
+
+Uses `tests-run` with a filter parameter.
+
+## Workflow 7: Package Management
+
+> "List all installed packages in this project."
+
+Uses `package-list`.
+
+> "Search for a 2D animation package on the Unity registry."
+
+Uses `package-search`.
+
+> "Install the TextMeshPro package."
+
+Uses `package-add` with the package identifier.
+
+> "Remove the package com.unity.collab-proxy."
+
+Uses `package-remove`.
+
+## Workflow 8: Editor State and Selection
+
+> "What is the current editor state -- is the game playing or paused?"
+
+Uses `editor-application-get-state`.
+
+> "Enter Play mode."
+
+Uses `editor-application-set-state`.
+
+> "Select the Main Camera in the editor."
+
+Uses `gameobject-find` to locate it, then `editor-selection-set`.
+
+> "What objects are currently selected in the editor?"
+
+Uses `editor-selection-get`.
+
+## Workflow 9: Reflection and Advanced Operations
+
+> "Find all public methods on the EditorApplication class."
+
+Uses `reflection-method-find` to search for methods by type name.
+
+> "Call AssetDatabase.Refresh() to reimport all assets."
+
+Uses `reflection-method-call` for direct Unity API invocation, or simply `assets-refresh`.
+
+## Workflow 10: Using Prompts for Complex Tasks
+
+Prompts provide structured guidance for multi-step tasks. Ask your AI client to use them:
+
+> "Use the setup-basic-scene prompt to create a starter scene."
+
+> "Use the setup-player-controller prompt to create a full player character with movement."
+
+> "Use the organize-project-structure prompt to set up standard folders for my project."
+
+> "Use the create-unit-tests prompt to generate tests for my PlayerMovement script."
+
+### Available Prompt Categories
+
+- **Scene Management**: `setup-basic-scene`, `organize-scene-hierarchy`, `add-lighting-setup`, `setup-scene-camera`, `create-prefab-from-selection`, `create-environment-template`
+- **GameObject & Component**: `add-standard-components`, `setup-player-controller`, `create-ui-canvas`, `add-physics-interactions`, `create-interactive-object`, `setup-audio-source`, `create-particle-effects`, `setup-animator-component`
+- **Scripting & Code**: `generate-monobehaviour-template`, `add-event-system`, `create-singleton-manager`, `setup-coroutine-framework`, `create-scriptableobject-data`, `implement-object-pooling`, `add-state-machine`, `setup-dependency-injection`
+- **Asset Management**: `organize-project-structure`, `import-setup-sprites`, `setup-audio-manager`, `configure-build-settings`, `create-material-library`, `setup-asset-bundles`, `optimize-texture-settings`, `setup-addressables`
+- **Debugging & Testing**: `add-debug-visualization`, `setup-performance-profiling`, `create-test-scene`, `add-logging-system`, `create-unit-tests`, `setup-debug-ui`, `add-assertion-checks`, `create-automated-tests`
+- **Animation & Timeline**: `setup-animator-controller`, `create-simple-tweening`, `setup-timeline-sequence`, `add-animation-events`, `create-procedural-animation`, `setup-sprite-animation`, `add-ik-system`, `create-animation-blending`
+
+## Workflow 11: Browsing the Scene Resource
+
+Unity-MCP exposes 1 resource: the **GameObject hierarchy from the current scene**. The AI client can read `gameobject://currentScene/{path}` to get component data and property values for any GameObject by its hierarchy path.
+
+> "Read the resource for the Main Camera to see all its component properties."
+
+The resource returns JSON with the full component data for the specified GameObject.
+
+## Adding Custom Tools
+
+You can extend Unity-MCP with project-specific tools:
+
 ```csharp
 [McpPluginToolType]
-public class ProceduralRoomGenerator
+public partial class Tool_MyCustom
 {
-    [McpPluginTool(
-        "GenerateRoom",
-        Title = "Generate a procedural room"
-    )]
-    [Description("Creates a room with walls, floor, ceiling and random furniture placement")]
-    public string GenerateRoom(
-        [Description("Room width in units")]
-        int width = 10,
-        
-        [Description("Room height in units")]
-        int height = 3,
-        
-        [Description("Room depth in units")]  
-        int depth = 10,
-        
-        [Description("Number of furniture pieces to place")]
-        int furnitureCount = 5
+    [McpPluginTool("my-custom-tool", Title = "My Custom Tool")]
+    [Description("Does something project-specific.")]
+    public string MyTool(
+        [Description("Input parameter.")] string input
     )
     {
         return MainThread.Instance.Run(() =>
         {
-            // Create room container
-            var room = new GameObject($"Room_{width}x{depth}");
-            
-            // Generate walls, floor, ceiling
-            CreateWalls(room.transform, width, height, depth);
-            
-            // Add random furniture
-            AddFurniture(room.transform, width, depth, furnitureCount);
-            
-            return $"[Success] Generated {width}x{depth} room with {furnitureCount} furniture pieces";
+            // Your Unity API code here
+            return $"[Success] Processed: {input}";
         });
     }
 }
 ```
 
-#### Step 2: Use AI to Generate Content
-**AI Prompts**:
-```
-"Generate 3 different rooms using the GenerateRoom tool:
-1. A small bedroom (8x6 units, 4 furniture pieces)
-2. A large living room (15x12 units, 8 furniture pieces)  
-3. A narrow hallway (20x3 units, 2 furniture pieces)"
-
-"Connect these rooms with doorways and create a simple house layout"
-```
-
-**Learning Outcomes**:
-- Custom tool development
-- Procedural generation concepts
-- AI-driven content creation
-- Tool integration workflows
-
-### Tutorial 3: Interactive Dialogue System
-
-**Objective**: Create an NPC dialogue system with AI assistance.
-
-#### Step 1: Create NPCs
-**AI Prompt**:
-```
-"Create 3 NPC characters in the scene:
-1. A shopkeeper near position (5, 0, 0) with a medieval merchant appearance
-2. A quest giver at (-3, 0, 2) with a wise wizard look
-3. A guard at the scene entrance (0, 0, -8) with armor and weapon
-
-Each NPC should have a floating name tag and interaction highlight when approached"
-```
-
-#### Step 2: Implement Dialogue System
-**AI Prompt**:
-```
-"Create a dialogue system with the following features:
-- DialogueManager script that handles conversation flow
-- DialogueUI component that displays text and response options
-- NPCDialogue component for each character with their specific dialogue trees
-- Player interaction detection when near NPCs (within 2 units)
-- Press E to interact functionality"
-```
-
-#### Step 3: Create Dynamic Conversations
-**AI Prompt**:
-```
-"Set up dynamic dialogue for each NPC:
-
-Shopkeeper:
-- Greeting: 'Welcome to my shop, traveler!'
-- Options: 'Buy items', 'Sell items', 'Ask about the town'
-- Responses vary based on player inventory and gold
-
-Quest Giver:
-- Initial: 'I have a task for someone brave...'
-- Quest: 'Find the lost artifact in the northern cave'
-- Completion: 'Excellent work! Here's your reward.'
-
-Guard:
-- Alert: 'Halt! State your business.'
-- Friendly: 'Safe travels, citizen.'
-- Suspicious: 'Keep moving, nothing to see here.'"
-```
-
-**Learning Outcomes**:
-- Complex system architecture with AI
-- State management and data persistence
-- User interface integration
-- Branching narrative structures
-
-## 🚀 Advanced Examples
-
-### Example 1: AI-Powered Game Balancing
-
-**Scenario**: Use AI to analyze and balance game mechanics.
-
-#### Create Test Environment
-**AI Prompt**:
-```
-"Set up a game balancing test environment:
-1. Create a simple combat arena with player and enemy spawners
-2. Add damage tracking and statistics collection
-3. Implement different weapon types with varying stats
-4. Create an automated test runner that simulates combat scenarios
-5. Generate performance reports after each test session"
-```
-
-#### Analyze and Adjust
-**AI Prompt**:
-```
-"After running 100 combat simulations:
-1. Analyze the collected damage and survival statistics
-2. Identify overpowered or underpowered weapons
-3. Suggest specific balance changes (damage, speed, range adjustments)
-4. Implement the suggested changes
-5. Run another test cycle to verify improvements"
-```
-
-**Learning Outcomes**:
-- Data-driven game design
-- Automated testing systems
-- Statistical analysis with AI
-- Iterative balancing processes
-
-### Example 2: Dynamic Audio System
-
-**Objective**: Create an adaptive music and sound system.
-
-#### Setup Audio Framework
-**AI Prompt**:
-```
-"Create a dynamic audio system with:
-1. AudioManager singleton that controls all game audio
-2. MusicController that smoothly transitions between different music tracks
-3. SoundEffectManager for 3D positioned audio
-4. AmbienceController for environmental sounds
-5. VoiceManager for character dialogue and narration"
-```
-
-#### Implement Adaptive Music
-**AI Prompt**:
-```
-"Implement adaptive music features:
-- Combat music that intensifies based on threat level
-- Exploration music that changes based on environment type
-- Smooth crossfading between different musical themes
-- Dynamic mixing that emphasizes certain instruments during events
-- Music that responds to player emotional state (calm, excited, tense)"
-```
-
-**Learning Outcomes**:
-- Advanced audio programming
-- State-driven audio systems
-- Real-time audio manipulation
-- Emotional design concepts
-
-### Example 3: Multiplayer Networking Setup
-
-**Objective**: Set up basic multiplayer functionality with AI guidance.
-
-#### Network Foundation
-**AI Prompt**:
-```
-"Set up Unity Netcode for GameObjects multiplayer with:
-1. NetworkManager configuration for 2-8 players
-2. Player spawning and despawning system
-3. Basic player movement synchronization
-4. NetworkVariable synchronization for player stats
-5. Simple lobby system for matchmaking"
-```
-
-#### Multiplayer Game Mechanics
-**AI Prompt**:
-```
-"Add multiplayer game mechanics:
-- Shared object interaction (players can pick up and drop items)
-- Turn-based game state management
-- Player chat system with text filtering
-- Score tracking and leaderboard display
-- Spectator mode for eliminated players"
-```
-
-**Learning Outcomes**:
-- Networking concepts and implementation
-- Multiplayer synchronization
-- Client-server architecture
-- Real-time communication systems
-
-## 🎨 Creative Projects
-
-### Project 1: Procedural Art Gallery
-
-**Concept**: AI creates and curates an art gallery experience.
-
-**Phase 1 - Gallery Construction**:
-```
-"Create a modern art gallery with:
-- Multiple connected rooms of different sizes
-- Professional lighting setup with spotlights for artworks
-- Marble floors and clean white walls
-- Interactive information kiosks
-- Ambient background music system"
-```
-
-**Phase 2 - Artwork Generation**:
-```
-"Populate the gallery with procedural artworks:
-- Generate abstract 3D sculptures using primitive shapes
-- Create procedural textures for 2D paintings
-- Add interactive installations that respond to player presence
-- Include artist information and artwork descriptions
-- Implement a guided tour system with audio narration"
-```
-
-### Project 2: Weather Simulation System
-
-**Concept**: Dynamic weather that affects gameplay and visuals.
-
-**System Setup**:
-```
-"Create a comprehensive weather system:
-1. WeatherManager that controls all weather states
-2. Rain system with particle effects and sound
-3. Snow system with accumulation on surfaces  
-4. Wind system that affects objects and particles
-5. Day/night cycle synchronized with weather patterns
-6. Weather transitions that feel natural and gradual"
-```
-
-**Gameplay Integration**:
-```
-"Integrate weather with gameplay:
-- Rain reduces visibility and affects character movement
-- Snow slows down vehicles and characters
-- Wind affects projectile trajectories and flying objects
-- Lightning illuminates dark areas temporarily
-- Weather influences NPC behavior and dialogue
-- Seasonal changes affect available resources and quests"
-```
-
-### Project 3: Ecosystem Simulation
-
-**Concept**: Create a living ecosystem with AI-managed creatures.
-
-**Foundation**:
-```
-"Set up an ecosystem simulation with:
-- Terrain generation with various biomes (forest, grassland, water)
-- Resource distribution (food, water, shelter locations)
-- Basic creature AI framework with needs and behaviors
-- Population management and breeding systems
-- Predator-prey relationships and food chains"
-```
-
-**Advanced Behaviors**:
-```
-"Enhance the ecosystem with complex behaviors:
-- Migration patterns based on seasons and resources
-- Territorial behavior and pack/herd formations
-- Learning AI that adapts to environmental changes
-- Disease simulation that affects populations
-- Human intervention tools (feeding, relocation, protection)
-- Data visualization showing population health and trends"
-```
-
-## 🧪 Experimental Techniques
-
-### Technique 1: AI Code Review and Refactoring
-
-**Setup**:
-```
-"Analyze my existing PlayerController script and:
-1. Identify potential performance bottlenecks
-2. Suggest code organization improvements
-3. Recommend design patterns that would benefit the code
-4. Highlight areas where null checks or error handling could be improved
-5. Propose unit tests for critical functionality"
-```
-
-**Implementation**:
-```
-"Implement the suggested improvements:
-- Refactor the movement code using the State pattern
-- Add comprehensive error handling with try-catch blocks
-- Optimize the ground detection using layer masks
-- Create unit tests for movement calculations
-- Add XML documentation for all public methods"
-```
-
-### Technique 2: Performance Optimization with AI
-
-**Analysis**:
-```
-"Profile my Unity scene for performance issues:
-1. Identify GameObjects with high polygon counts
-2. Find materials using inefficient shaders
-3. Detect objects that could benefit from LOD (Level of Detail)
-4. Analyze draw calls and suggest batching opportunities
-5. Review script execution order and Update() method usage"
-```
-
-**Optimization**:
-```
-"Implement performance optimizations:
-- Create LOD groups for complex models
-- Combine meshes where appropriate to reduce draw calls
-- Replace expensive shaders with optimized alternatives
-- Implement object pooling for frequently spawned objects
-- Convert Update() methods to coroutines where applicable"
-```
-
-### Technique 3: AI-Assisted Debugging
-
-**Debug Setup**:
-```
-"Help me debug this physics issue where objects are falling through the ground:
-1. Check all collider configurations and ensure they're properly set up
-2. Verify Rigidbody settings and constraint configurations
-3. Analyze the collision detection method (discrete vs continuous)
-4. Review the physics timestep settings
-5. Add debug visualization for collision bounds and contact points"
-```
-
-**Systematic Debugging**:
-```
-"Implement a systematic debugging approach:
-- Add comprehensive logging to track object states
-- Create debug visualization tools for physics interactions
-- Implement step-by-step physics simulation for analysis
-- Add automated tests that reproduce the issue consistently
-- Document all findings and solutions for future reference"
-```
-
-## 📚 Learning Resources
-
-### Video Tutorials (Community Created)
-- **Unity-MCP Basics**: Search for "Unity MCP tutorial" on YouTube
-- **Advanced Techniques**: Community workshops and demonstrations
-- **Live Coding Sessions**: Watch developers use Unity-MCP in real-time
-
-### Community Projects
-- **GitHub Examples**: [Unity-MCP Examples Repository](https://github.com/IvanMurzak/Unity-MCP/tree/main/Examples)
-- **Community Showcases**: Featured projects using Unity-MCP
-- **Open Source Games**: Complete games built with AI assistance
-
-### Documentation Deep Dives
-- **[API Reference](API-Reference)**: Complete technical documentation
-- **[Custom Tools Development](Custom-Tools-Development)**: Build your own AI tools
-- **[Configuration Guide](Configuration)**: Advanced setup and optimization
-
-## 🎯 Challenge Projects
-
-### Beginner Challenges
-1. **Perfect Platformer**: Create a polished 2D platformer level
-2. **Interactive Museum**: Build an educational experience with AI guidance
-3. **Simple RPG Town**: Design a small RPG settlement with NPCs
-
-### Intermediate Challenges
-1. **Tower Defense Game**: Complete tower defense with AI-balanced difficulty
-2. **Racing Circuit**: Design a racing game with AI-optimized track layouts
-3. **Puzzle Adventure**: Create logic puzzles that adapt to player skill
-
-### Advanced Challenges
-1. **Procedural Dungeon Crawler**: Infinitely generating dungeon with AI storytelling
-2. **AI vs AI Combat Arena**: Two AI systems competing in strategic combat
-3. **Emergent Narrative Game**: Stories that evolve based on AI analysis of player choices
-
-## 💡 Tips for Success
-
-### Working Effectively with AI
-1. **Be Specific**: Detailed prompts yield better results
-2. **Iterate Gradually**: Build complexity step by step
-3. **Test Frequently**: Verify each step before proceeding
-4. **Document Progress**: Keep notes on what works well
-
-### Best Practices
-1. **Backup Regularly**: AI can make significant changes quickly
-2. **Version Control**: Use Git to track AI-assisted development
-3. **Code Reviews**: Review AI-generated code for quality and maintainability
-4. **Performance Testing**: Monitor performance impact of AI-generated content
-
-### Common Pitfalls to Avoid
-1. **Over-reliance**: AI is a tool, not a replacement for game design knowledge
-2. **Insufficient Testing**: Always test AI-generated systems thoroughly
-3. **Ignoring Edge Cases**: Consider unusual scenarios and error conditions
-4. **Skipping Optimization**: AI may not always produce the most efficient solutions
-
----
-
-**Ready to start experimenting?** Pick an example that matches your skill level and dive in! Remember to share your creations with the community and help others learn from your experiences.
-
-**Need help with a specific example?** Check our [Troubleshooting guide](Troubleshooting) or ask questions in [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions).
+See the [Custom Tools Development](Custom-Tools-Development) guide for full details.
+
+## Tips
+
+- **Be specific**: "Create a cube named 'Obstacle' at (3, 0.5, 0) with a red material and a BoxCollider" works better than "add an obstacle."
+- **Iterate visually**: Use `screenshot-scene-view` or `screenshot-game-view` to let the AI see results and make adjustments.
+- **Use prompts for scaffolding**: Prompts give the AI structured patterns for common multi-step tasks.
+- **Check the console**: Ask the AI to use `console-get-logs` if something seems wrong.
+- **Save often**: Ask the AI to use `scene-save` after significant changes.

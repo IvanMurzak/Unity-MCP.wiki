@@ -1,4 +1,4 @@
-# ✨ AI Game Developer — Unity MCP
+# AI Game Developer — Unity MCP
 
 <div align="center">
 
@@ -13,7 +13,7 @@
 
 </div>
 
-**Unity-MCP** is a powerful bridge connecting **Unity** with modern AI models through the **Model Context Protocol (MCP)**.
+**Unity-MCP** (v0.51.4) is a powerful bridge connecting **Unity** with modern AI models through the **Model Context Protocol (MCP)**.
 It allows LLMs (like Claude, Gemini, OpenAI) to **see, understand, and control** your Unity project in real-time.
 
 > **Unlike simple chat assistants, Unity-MCP runs _inside_ your Unity Editor and compiled games.**
@@ -21,53 +21,67 @@ It allows LLMs (like Claude, Gemini, OpenAI) to **see, understand, and control**
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
 ### For Game Developers
-- **⚡ Supercharged Workflow**: Ask AI to "create a 3x3 grid of cubes" or "setup a lighting scene" and watch it happen instantly.
-- **🛠️ 100+ Native Tools**: Built-in capabilities for [all major Unity systems](AI-Tools-Reference) (GameObjects, Components, Physics, UI, etc.).
-- **🧩 Custom Tools**: Create your own [MCP Tools with a single C# attribute](Custom-Tools-Development).
-- **📦 Package Manager**: Install and manage Unity packages using natural language.
-- **🔍 Reflection**: AI can find and execute *any* C# method in your project, even private ones or those in DLLs.
+- **Supercharged Workflow**: Ask AI to "create a 3x3 grid of cubes" or "setup a lighting scene" and watch it happen instantly.
+- **52 Tools, 48 Prompts, 1 Resource**: Built-in capabilities across [12 tool categories](AI-Tools-Reference) — Assets, GameObject, Scene, Editor, Script, Package, Object, Reflection, Screenshot, Console, Tests, and Type.
+- **Custom Tools**: Create your own [MCP tools, prompts, and resources](Custom-Tools-Development) with simple C# attributes.
+- **Package Manager**: Install, remove, search, and list Unity packages using natural language.
+- **Reflection**: AI can find and execute *any* C# method in your project, even private ones or those in DLLs.
+- **14 AI Clients**: Built-in configurators for Claude Code, Claude Desktop, Cursor, GitHub Copilot, VS Code Copilot, Gemini, Rider, and [more](Getting-Started).
 
 ### For AI Researchers & Hobbyists
-- **🧠 Runtime Agents**: Embed AI into your built games. Create NPCs that can control the game world.
-- **🔌 Universal Compatibility**: Works with **Claude Desktop**, **Cursor**, **Windsurf**, or any MCP-compliant client.
-- **🐳 Docker Support**: Run the MCP Server in Docker for cloud-based AI agents.
+- **Runtime Agents**: Embed AI into your built games via `UnityMcpPluginRuntime`.
+- **Universal Compatibility**: Works with any MCP-compliant client via stdio or streamable HTTP transport.
+- **Docker Support**: Run the MCP Server in Docker for cloud-based AI agents.
 
 ---
 
-## 🏗️ How It Works
+## How It Works
 
 Unity-MCP uses a client-server-plugin architecture:
 
-1.  **MCP Client**: Your AI interface (e.g., Claude Desktop, Cursor).
-2.  **MCP Server**: A standalone bridge (executable or Docker) that translates requests.
-3.  **Unity Plugin**: A lightweight Unity package that executes commands inside the engine.
+1. **MCP Client**: Your AI interface (e.g., Claude Desktop, Cursor).
+2. **MCP Server**: A standalone .NET bridge (auto-downloaded by the plugin, or Docker). Translates MCP protocol to SignalR.
+3. **Unity Plugin**: Executes commands inside the engine on the main thread.
 
-```mermaid
-graph LR
-    A[AI Client\n(Claude/Cursor)] <-->|MCP Protocol| B[MCP Server\n(.NET/Docker)]
-    B <-->|WebSockets/TCP| C[Unity Plugin\n(Editor/Runtime)]
+```
+MCP Client (Claude/Cursor/etc.)
+        ↕ stdio or streamableHttp
+  Unity-MCP-Server  (ASP.NET Core)
+        ↕ SignalR (port 50000-59999)
+  Unity-MCP-Plugin  (Unity Editor/Runtime)
+        ↕ Unity API (main thread)
+      Unity Engine
 ```
 
----
-
-## 📚 Documentation
-
-### 🏁 Getting Started
-- **[Installation Guide](Installation-Guide)**: Set up Unity-MCP in 5 minutes.
-- **[Getting Started](Getting-Started)**: Connect your first AI client.
-- **[Configuration](Configuration)**: Advanced server settings and ports.
-
-### 📖 References
-- **[AI Tools Reference](AI-Tools-Reference)**: Complete list of available commands.
-- **[Custom Tools](Custom-Tools-Development)**: How to write your own tools.
-- **[Server Deployment](Server-Setup)**: Hosting the server remotely.
+The port is deterministic — computed as SHA256 of your project path, mapped to range 50000-59999. The server binary is auto-downloaded to `Library/mcp-server/{platform}/` and auto-started when Unity opens.
 
 ---
 
-## 💙 Community
+## Documentation
+
+### Getting Started
+- **[Installation Guide](Installation-Guide)**: Install the Unity plugin (Unity 2022.3+).
+- **[Getting Started](Getting-Started)**: Connect your first AI client in minutes.
+- **[Configuration](Configuration)**: Port, config file, and AI client settings.
+
+### References
+- **[AI Tools Reference](AI-Tools-Reference)**: Complete list of 52 tools, 48 prompts, and 1 resource.
+- **[API Reference](API-Reference)**: Architecture, attributes, and extension patterns.
+- **[Custom Tools](Custom-Tools-Development)**: How to write your own tools, prompts, and resources.
+- **[Server Setup](Server-Setup)**: Manual server deployment and Docker.
+
+### Help
+- **[Examples & Tutorials](Examples-and-Tutorials)**: Practical workflows and use cases.
+- **[Troubleshooting](Troubleshooting)**: Common issues and solutions.
+- **[FAQ](FAQ)**: Frequently asked questions.
+- **[Contributing](Contributing)**: How to contribute to Unity-MCP.
+
+---
+
+## Community
 
 - **Star on GitHub**: [IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP)
 - **Join Discord**: [Ivan Murzak Dev](https://discord.gg/cfbdMZX99G)

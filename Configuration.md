@@ -1,88 +1,130 @@
 # Configuration
 
-If the automatic configuration doesn't work, or you need advanced setups (like remote servers), you can configure Unity-MCP manually.
+In most cases, no manual configuration is needed. The Unity plugin auto-configures supported AI clients through built-in **AI Agent Configurators**. Open the dashboard at **Window > AI Game Developer** to see configurator status and trigger setup.
 
 ## Plugin Configuration (Unity)
-In the **Window -> AI Game Developer** dashboard, you can set:
-- **Port**: The port the server listens on (Default: `8080`).
-- **Transport**: `HTTP` (Recommended) or `stdio`.
 
-## Client Configuration (JSON)
+The plugin stores its settings in `Assets/Resources/AI-Game-Developer-Config.json` (auto-created on first launch). Open the configuration dashboard via the Unity menu:
 
-Add the following to your MCP Client's configuration file (e.g., `claude_desktop_config.json`):
+**Window > AI Game Developer**
 
-### Windows
+### Config File Structure
+
+The `AI-Game-Developer-Config.json` file contains the following settings:
+
+| Setting | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `host` | string | `http://localhost:<port>` | Server URL. Port is auto-generated (see below). |
+| `keepConnected` | bool | `false` | Whether the plugin should maintain a persistent connection. |
+| `keepServerRunning` | bool | `false` | Whether the server process should stay running across sessions. |
+| `generateSkillFiles` | bool | `false` | Whether to generate skill files for the AI agent. |
+| `transportMethod` | string | `streamableHttp` | Transport method: `streamableHttp` or `stdio`. |
+| `authOption` | string | `none` | Authorization mode: `none` or `required`. |
+| `logLevel` | string | `Warning` | Log verbosity: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical`. |
+| `timeoutMs` | int | `10000` | Timeout in milliseconds for plugin-to-server communication. |
+| `token` | string | *(auto-generated)* | Cryptographically random URL-safe token for authorization. |
+| `tools` | array | `[]` | Per-tool enable/disable list (name + enabled flag). |
+| `prompts` | array | `[]` | Per-prompt enable/disable list. |
+| `resources` | array | `[]` | Per-resource enable/disable list. |
+
+### Port Generation
+
+The port is **not** a fixed value like 8080. It is deterministically generated from your Unity project's directory path:
+
+- Algorithm: SHA256 hash of the lowercase project directory path
+- Port range: **50000 -- 59999**
+- The same project path always produces the same port, so multiple Unity projects can run simultaneously without port conflicts.
+
+## AI Agent Configurators
+
+The plugin includes **14 configurators** that auto-generate MCP configuration files for supported AI clients. Each configurator supports both **stdio** and **HTTP (streamableHttp)** transport modes and handles platform-specific config file paths (Windows vs. macOS/Linux).
+
+To use a configurator, open **Window > AI Game Developer**, select the AI agent tab, and click the configure button. The plugin writes the appropriate config file automatically.
+
+| Configurator | Config File Location | Description |
+| :--- | :--- | :--- |
+| **Antigravity** | `~/.gemini/antigravity/mcp_config.json` | Google Antigravity AI agent. |
+| **Claude Code** | `.mcp.json` (project root) | Anthropic Claude Code CLI. Recommended over Claude Desktop. |
+| **Claude Desktop** | `%APPDATA%/Claude/claude_desktop_config.json` (Win) or `~/Library/Application Support/Claude/claude_desktop_config.json` (Mac) | Claude Desktop app. STDIO only -- does not support HTTP transport. |
+| **Codex** | `.codex/config.toml` (project root) | OpenAI Codex CLI. Uses TOML config format. |
+| **Cursor** | `.cursor/mcp.json` (project root) | Cursor AI-powered code editor. |
+| **Custom** | N/A | Generic configurator for any MCP-compatible client. Displays raw JSON/Docker commands for manual copy-paste. |
+| **Gemini** | `.gemini/settings.json` (project root) | Google Gemini CLI. |
+| **GitHub Copilot CLI** | `~/.copilot/mcp-config.json` | GitHub Copilot terminal agent. |
+| **Kilo Code** | `.kilocode/mcp.json` (project root) | Kilo Code AI agent. |
+| **OpenCode** | `opencode.json` (project root) | OpenCode CLI. Uses `command` as a JSON array (not a string path). |
+| **Rider (Junie)** | `.junie/mcp/mcp.json` (project root) | JetBrains Rider with Junie AI. STDIO recommended -- HTTP has stability issues. |
+| **Unity AI** | `UserSettings/mcp.json` (project root) | Unity's built-in AI integration. Configure via Edit > Project Settings > AI > MCP Servers. |
+| **VS Code (Copilot)** | `.vscode/mcp.json` (project root) | Visual Studio Code with GitHub Copilot extension. |
+| **Visual Studio (Copilot)** | `.vs/mcp.json` (project root) | Visual Studio with GitHub Copilot. |
+
+## Manual Client Configuration (JSON)
+
+If you prefer to configure your AI client manually, add an MCP server entry pointing to the server binary. The port must match the value shown in the Unity dashboard.
+
+### STDIO Transport
+
 ```json
 {
   "mcpServers": {
-    "Unity-MCP": {
-      "command": "C:/Path/To/Your/Project/Library/mcp-server/win-x64/unity-mcp-server.exe",
+    "ai-game-developer": {
+      "command": "<project>/Library/mcp-server/<platform>/unity-mcp-server",
       "args": [
-        "--port=8080",
-        "--client-transport=stdio"
+        "port=<port>",
+        "plugin-timeout=10000",
+        "client-transport=stdio"
       ]
     }
   }
 }
 ```
 
-### macOS (Intel)
+### HTTP Transport (streamableHttp)
+
 ```json
 {
   "mcpServers": {
-    "Unity-MCP": {
-      "command": "/Path/To/Your/Project/Library/mcp-server/osx-x64/unity-mcp-server",
-      "args": [
-        "--port=8080",
-        "--client-transport=stdio"
-      ]
+    "ai-game-developer": {
+      "type": "http",
+      "url": "http://localhost:<port>"
     }
   }
 }
 ```
 
-### macOS (Apple Silicon / M1 / M2)
-```json
-{
-  "mcpServers": {
-    "Unity-MCP": {
-      "command": "/Path/To/Your/Project/Library/mcp-server/osx-arm64/unity-mcp-server",
-      "args": [
-        "--port=8080",
-        "--client-transport=stdio"
-      ]
-    }
-  }
-}
-```
+Replace `<project>` with your Unity project path, `<platform>` with your platform identifier (e.g., `win-x64`, `osx-arm64`, `linux-x64`), and `<port>` with the port shown in the Unity dashboard.
 
-> **Note**: The paths above (pointing to `Library/mcp-server/...`) are customized for the **Unity Plugin's automatic installation**.
->
-> If you downloaded the server binary manually (e.g., to your Desktop), simply point the `command` to that location:
-> `"command": "C:/Users/You/Desktop/unity-mcp-server.exe"`
+> **Note**: The paths above point to `Library/mcp-server/...` because the plugin automatically downloads the server binary there. If you downloaded the server binary manually, point `command` to that location instead.
 
----
-
-## Environment Variables & Arguments
+## Server CLI Arguments
 
 The `unity-mcp-server` executable accepts the following arguments:
 
-| Argument | Env Variable | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `--port` | `UNITY_MCP_PORT` | `8080` | Port for Unity Plugin connection. |
-| `--client-transport` | `UNITY_MCP_CLIENT_TRANSPORT` | `http` | Transport for MCP Client (`stdio` or `http`). |
-| `--plugin-timeout` | `UNITY_MCP_PLUGIN_TIMEOUT` | `10000` | Timeout (ms) for plugin response. |
+| Argument | Default | Description |
+| :--- | :--- | :--- |
+| `--port` | *(project-specific)* | Port for both client and plugin connections. |
+| `--client-transport` | `streamableHttp` | Transport for MCP client communication: `stdio` or `streamableHttp`. |
+| `--plugin-timeout` | `10000` | Timeout in milliseconds for plugin response. |
+| `--authorization` | `none` | Authorization mode: `none` or `required`. |
+| `--token` | *(none)* | Bearer token for authorization (only used when authorization is `required`). |
 
-### Docker Usage
-If using Docker, start the container:
+## Docker Usage
+
+For HTTP transport or remote setups, you can run the server via Docker:
+
 ```bash
-docker run -p 8080:8080 ivanmurzakdev/unity-mcp-server
+docker run -p <port>:<port> ivanmurzakdev/unity-mcp-server --port=<port> --client-transport=streamableHttp
 ```
-And configure your client to connect via HTTP SSE (if supported) or use the `docker` command in the client config:
+
+Or configure your client to use Docker with stdio:
 
 ```json
-"Unity-MCP": {
-  "command": "docker",
-  "args": ["run", "-i", "--rm", "-p", "8080:8080", "ivanmurzakdev/unity-mcp-server", "--client-transport=stdio"]
+{
+  "mcpServers": {
+    "ai-game-developer": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-p", "<port>:<port>", "ivanmurzakdev/unity-mcp-server", "--port=<port>", "--client-transport=stdio"]
+    }
+  }
 }
 ```

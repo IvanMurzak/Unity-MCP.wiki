@@ -1,327 +1,125 @@
-# Frequently Asked Questions (FAQ)
+# Frequently Asked Questions
 
-Common questions and answers about Unity-MCP. Can't find what you're looking for? Check our [Troubleshooting guide](Troubleshooting) or ask in [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions).
-
-## 🎯 General Questions
+## General
 
 ### What is Unity-MCP?
-Unity-MCP is an AI assistant system that allows AI models like Claude to directly interact with Unity Editor and Unity games. It uses the Model Context Protocol (MCP) to provide AI with comprehensive access to Unity's API.
 
-### How does Unity-MCP work?
-Unity-MCP consists of three components:
-1. **Unity Plugin** - Installed in your Unity project, provides deep integration
-2. **MCP Server** - Bridges communication between AI and Unity  
-3. **AI Client** - Your AI assistant (Claude Desktop, VS Code, etc.)
+Unity-MCP bridges AI assistants (Claude, Cursor, Copilot, Gemini, etc.) with Unity Editor and Runtime via the [Model Context Protocol](https://modelcontextprotocol.io/). It lets AI clients create GameObjects, manage assets, write scripts, take screenshots, run tests, and more -- directly inside Unity.
 
-The AI sends commands through the MCP server to the Unity plugin, which executes them and returns results.
+### Is Unity-MCP free?
 
-### Is Unity-MCP free to use?
-Yes! Unity-MCP is open source and completely free. It's released under the Apache 2.0 License.
+Yes. It is open source under the Apache 2.0 License.
 
-### Which AI models can I use with Unity-MCP?
-Any AI client that supports the Model Context Protocol (MCP):
-- **Claude Desktop** (recommended)
-- **Claude Code** (CLI tool)
-- **VS Code with MCP extension**
-- **Custom MCP clients**
+### Which AI clients are supported?
 
-Future AI models that adopt MCP will automatically work with Unity-MCP.
+Unity-MCP includes built-in configurators for 14 AI clients:
 
-## 🔧 Technical Questions
+Antigravity, Claude Code, Claude Desktop, Codex, Cursor, Custom, Gemini, GitHub Copilot CLI, KiloCode, OpenCode, Rider, UnityAi, VS Code Copilot, and VS Copilot.
 
 ### What Unity versions are supported?
-- **Unity 2022.3 LTS** and newer (recommended)
-- **Unity 2021.3 LTS** (supported)
-- **Unity 6000.2** (latest, fully supported)
 
-### Can I use Unity-MCP in production games?
-Yes! Unity-MCP works in both Unity Editor and compiled game builds. However, consider security implications when deploying to production.
+Unity **2022.3** and newer.
 
-### Does Unity-MCP work with Unity Cloud Build?
-Unity-MCP Plugin works with Unity Cloud Build. However, you'll need to deploy the MCP Server separately since Cloud Build doesn't provide runtime server hosting.
+## Architecture
 
-### What platforms does Unity-MCP support?
-**Unity Plugin**: All platforms Unity supports
-**MCP Server**: 
-- Windows (x64, ARM64)
-- macOS (Intel, Apple Silicon)
-- Linux (x64, ARM64)
-- Docker containers
+### How does communication work?
 
-### Can multiple developers use one Unity-MCP server?
-Yes, the server supports multiple concurrent connections. Configure `UNITY_MCP_MAX_CONNECTIONS` to control how many clients can connect simultaneously.
-
-## 🚀 Getting Started
-
-### How do I install Unity-MCP?
-The quickest way:
-1. **Unity Plugin**: Install from [Unity Asset Store](https://u3d.as/3wsw)
-2. **MCP Server**: Run `docker run -p 8080:8080 ivanmurzakdev/unity-mcp-server:latest`
-3. **Configure AI Client**: Add Unity-MCP to your Claude Desktop config
-
-See our detailed [Installation Guide](Installation-Guide) for all methods.
-
-### Do I need Docker to use Unity-MCP?
-No, but it's recommended. You can also:
-- Install as a .NET global tool
-- Build from source
-- Use package manager installations
-
-Docker provides the most reliable deployment experience.
-
-### Can I use Unity-MCP without an internet connection?
-Yes! Unity-MCP works completely offline once installed:
-- Unity Plugin runs locally in Unity Editor
-- MCP Server runs on your local machine
-- Only AI client might need internet (depends on the AI service)
-
-### How much does it cost to run Unity-MCP?
-Unity-MCP itself is free. Costs depend on your AI service:
-- **Claude Desktop**: Free tier available
-- **OpenAI API**: Pay per token usage
-- **Local AI models**: No ongoing costs
-
-## 💡 Usage Questions
-
-### What can AI do with Unity-MCP?
-AI can perform most Unity development tasks:
-- Create and modify GameObjects
-- Add and configure components
-- Manage scenes and assets
-- Write and modify C# scripts
-- Create materials and textures
-- Set up lighting and cameras
-- Debug and test projects
-
-See our [AI Tools Reference](AI-Tools-Reference) for the complete list.
-
-### Can AI create complete games?
-AI can help with many game development tasks, but complete game creation requires:
-- Clear project vision and requirements
-- Iterative feedback and refinement
-- Human oversight for complex logic
-- Art direction and polish
-
-AI excels at rapid prototyping and implementing specific features.
-
-### How do I ask AI to do complex tasks?
-Be specific and break down complex tasks:
-
-**Instead of**: "Make a platformer game"
-**Try**: "Create a 2D player character with left/right movement, jumping physics, and ground detection"
-
-**Instead of**: "Add enemies"  
-**Try**: "Create an enemy GameObject with AI that patrols between two points and damages the player on contact"
-
-### Can AI modify existing code?
-Yes! AI can:
-- Read existing C# scripts
-- Add new methods and properties
-- Modify existing functionality
-- Refactor code structure
-- Add comments and documentation
-
-Always backup your project before letting AI make significant code changes.
-
-## 🔧 Configuration & Setup
-
-### What port does Unity-MCP use?
-Default port is **8080** for both Unity Plugin and MCP Server. You can change this:
-- Unity: Window → Unity MCP → Settings → Port
-- Server: `unity-mcp-server --port 8081`
-
-### Can I run Unity-MCP on a different port?
-Yes, just ensure both Unity Plugin and MCP Server use the same port:
-```bash
-# Server on port 9000
-unity-mcp-server --port 9000
-
-# Unity Plugin: Change port in settings to 9000
+```
+AI Client (Claude/Cursor/etc.)
+    | stdio or streamableHttp
+MCP Server (ASP.NET Core)
+    | SignalR
+Unity Plugin (Editor/Runtime)
+    | Unity API (main thread)
+Unity Engine
 ```
 
-### How do I configure Unity-MCP for my team?
-1. **Shared Server**: Run one MCP Server for the team
-2. **Individual Installs**: Each developer runs their own server
-3. **Cloud Deployment**: Deploy server to cloud for remote access
+The MCP Server bridges the AI client and the Unity plugin. The AI client connects to the server via **stdio** or **streamableHttp**. The plugin connects to the server via **SignalR**.
 
-See our [Configuration Guide](Configuration) for team setup details.
+### How does the server start?
 
-### Can I customize Unity-MCP's behavior?
-Yes! You can:
-- Create custom AI tools for project-specific tasks
-- Configure performance and security settings
-- Modify tool behavior through configuration
-- Extend functionality with custom components
+The plugin auto-downloads the server binary from GitHub Releases to `Library/mcp-server/{platform}/` (win-x64, osx-x64, or linux-x64). On Unity Editor load, the plugin automatically starts the server. No manual setup is required.
 
-Check our [Custom Tools Development](Custom-Tools-Development) guide.
+### What port does it use?
 
-## 🛡️ Security Questions
+The port is **deterministic**: a SHA256 hash of the Unity project directory path, mapped to the range **50000-59999**. The same project always uses the same port. You do not configure the port manually.
 
-### Is Unity-MCP secure?
-Unity-MCP includes several security features:
-- Local-only connections by default
-- No external data transmission (unless configured)
-- Configurable access controls
-- Optional SSL/TLS encryption
+### What are the plugin classes?
 
-For production use, review and configure security settings appropriately.
+- `UnityMcpPlugin` -- abstract base class with shared logic (version, logging, token generation, port calculation)
+- `UnityMcpPluginEditor` -- Editor-only singleton that manages the editor MCP connection
+- `UnityMcpPluginRuntime` -- Runtime singleton for game builds
 
-### Can AI access my computer files?
-By default, AI can only access:
-- Your Unity project files
-- Unity Editor functionality
-- Assets within the Unity project
+Namespace: `com.IvanMurzak.Unity.MCP`
 
-AI cannot access files outside your Unity project unless you create custom tools that allow it.
+## Capabilities
 
-### Should I use Unity-MCP in production games?
-Consider security implications:
-- **Development builds**: Generally safe for internal testing
-- **Production builds**: Carefully evaluate if AI access is needed
-- **Shipped games**: Usually disable Unity-MCP or restrict access
+### How many tools, prompts, and resources are available?
 
-### Can I restrict what AI can do?
-Yes, through several mechanisms:
-- Custom tool permissions
-- Server configuration limits
-- Network access restrictions
-- Component-level security
+- **52 tools** across 12 categories
+- **48 prompts** across 6 categories
+- **1 resource** (GameObject hierarchy from current scene)
 
-## 🚨 Troubleshooting
+### What tool categories are available?
 
-### Unity-MCP isn't working. Where do I start?
-1. **Check Unity Console** for error messages
-2. **Test server connection**: Visit `http://localhost:8080/health`
-3. **Verify installation**: Ensure both Plugin and Server are installed
-4. **Restart components**: Unity → Server → AI Client
-5. **Check our [Troubleshooting guide](Troubleshooting)**
+| Category | Count | Examples |
+|----------|-------|---------|
+| Assets | 16 | `assets-find`, `assets-modify`, `assets-delete`, `assets-copy`, `assets-move`, `assets-prefab-create`, `assets-material-create` |
+| GameObject | 11 | `gameobject-create`, `gameobject-find`, `gameobject-modify`, `gameobject-destroy`, `gameobject-component-add` |
+| Scene | 7 | `scene-create`, `scene-open`, `scene-save`, `scene-list-opened`, `scene-unload` |
+| Editor | 4 | `editor-application-get-state`, `editor-application-set-state`, `editor-selection-get`, `editor-selection-set` |
+| Script | 4 | `script-read`, `script-update-or-create`, `script-delete`, `script-execute` |
+| Package | 4 | `package-add`, `package-remove`, `package-list`, `package-search` |
+| Screenshot | 3 | `screenshot-camera`, `screenshot-game-view`, `screenshot-scene-view` |
+| Object | 2 | `object-get-data`, `object-modify` |
+| Reflection | 2 | `reflection-method-find`, `reflection-method-call` |
+| Console | 1 | `console-get-logs` |
+| Tests | 1 | `tests-run` |
+| Type | 1 | `type-get-json-schema` |
 
-### Why can't AI see Unity tools?
-Common causes:
-- MCP Server not running
-- Port mismatch between Unity and Server
-- AI client not properly configured
-- Server connection failed
+### What prompt categories are available?
 
-Solution: Verify each component is running and properly configured.
+| Category | Count | Examples |
+|----------|-------|---------|
+| Scripting & Code | 8 | `generate-monobehaviour-template`, `create-singleton-manager`, `implement-object-pooling`, `add-state-machine` |
+| GameObject & Component | 8 | `add-standard-components`, `setup-player-controller`, `create-ui-canvas`, `add-physics-interactions` |
+| Scene Management | 6 | `setup-basic-scene`, `organize-scene-hierarchy`, `add-lighting-setup`, `create-environment-template` |
+| Debugging & Testing | 8 | `add-debug-visualization`, `setup-performance-profiling`, `create-unit-tests`, `create-automated-tests` |
+| Asset Management | 8 | `organize-project-structure`, `create-material-library`, `setup-addressables`, `optimize-texture-settings` |
+| Animation & Timeline | 8 | `setup-animator-controller`, `create-simple-tweening`, `setup-timeline-sequence`, `create-procedural-animation` |
 
-### Performance is slow. How can I improve it?
-Try these optimizations:
-- **Enable threading** in Unity MCP settings
-- **Reduce batch sizes** for large operations
-- **Optimize Unity scenes** (fewer objects, simpler hierarchies)
-- **Use faster server deployment** (local vs. remote)
-- **Close unnecessary Unity windows**
+## Setup & Configuration
 
-### Why do some commands fail?
-Common reasons:
-- **Timing issues**: Operations happen too quickly
-- **Missing dependencies**: Required components or objects don't exist
-- **Unity state**: Editor in wrong mode (Edit vs Play)
-- **Resource limits**: Memory or processing constraints
+### Where is the configuration file?
 
-## 🔄 Updates & Maintenance
+`Assets/Resources/AI-Game-Developer-Config.json` -- auto-created by the plugin. It stores host, timeout, transport, log level, and per-feature enable/disable for all tools, prompts, and resources.
 
-### How do I update Unity-MCP?
-**Unity Plugin**:
-- Asset Store: Re-download and import
-- Package Manager: Update through Package Manager
-- Git: Pull latest changes
+### Where is the plugin UI?
 
-**MCP Server**:
-- Docker: `docker pull ivanmurzakdev/unity-mcp-server:latest`
-- .NET Tool: `dotnet tool update -g Unity.MCP.Server`
+`Window > AI Game Developer` in the Unity menu bar.
 
-### How often is Unity-MCP updated?
-Unity-MCP follows semantic versioning:
-- **Major releases**: New features, breaking changes
-- **Minor releases**: New features, backward compatible  
-- **Patch releases**: Bug fixes, stability improvements
+### Can I add custom tools?
 
-Check [GitHub Releases](https://github.com/IvanMurzak/Unity-MCP/releases) for update notifications.
+Yes. Create a class with `[McpPluginToolType]` and add methods with `[McpPluginTool]`. Wrap Unity API calls in `MainThread.Instance.Run()`. See the [Custom Tools Development](Custom-Tools-Development) guide for details.
 
-### What if my version stops working?
-1. **Check compatibility**: Verify Unity version support
-2. **Update components**: Ensure Plugin and Server versions match
-3. **Check breaking changes**: Review release notes for changes
-4. **Rollback if needed**: Use previous working versions temporarily
+### Can I disable specific tools or prompts?
 
-## 🤝 Development & Contributing
+Yes. Open `Window > AI Game Developer` and use the Tools, Prompts, or Resources tabs to enable or disable individual features. Settings are saved in the config file.
 
-### Can I contribute to Unity-MCP?
-Absolutely! Contributions are welcome:
-- **Bug reports**: File issues on GitHub
-- **Feature requests**: Discuss in GitHub Issues
-- **Code contributions**: Submit pull requests
-- **Documentation**: Improve guides and examples
-- **Community support**: Help other users
+## Troubleshooting
 
-See our [Contributing guide](Contributing) for details.
+### The AI client says it has no Unity tools
 
-### How do I create custom tools?
-Custom tools extend Unity-MCP's capabilities:
+1. Check the connection status in `Window > AI Game Developer`
+2. Verify the AI client configuration was generated (click the configure button for your client)
+3. Restart the AI client after configuration changes
 
-1. **Create tool class** with `[McpPluginToolType]` attribute
-2. **Add tool methods** with `[McpPluginTool]` attribute  
-3. **Use descriptive attributes** to help AI understand functionality
-4. **Test thoroughly** before deployment
+### Tools return errors
 
-Check our [Custom Tools Development](Custom-Tools-Development) guide.
+Tool results are prefixed with `[Success]` or `[Error]`. Check the Unity Console for detailed error messages. Common causes: referenced GameObject does not exist, asset path is incorrect, or the scene is not loaded.
 
-### Can I sell Unity-MCP integrations?
-Unity-MCP is Apache 2.0 licensed, which allows commercial use. You can:
-- **Create commercial tools** that integrate with Unity-MCP
-- **Offer Unity-MCP services** to clients
-- **Bundle Unity-MCP** in commercial products
+### Where can I get help?
 
-Please include proper attribution as required by the Apache 2.0 license.
-
-## 📚 Learning Resources
-
-### Where can I learn more about Unity-MCP?
-- **[Getting Started guide](Getting-Started)**: Quick introduction
-- **[Examples & Tutorials](Examples-and-Tutorials)**: Hands-on learning
-- **[API Reference](API-Reference)**: Technical documentation
-- **[GitHub Repository](https://github.com/IvanMurzak/Unity-MCP)**: Source code and issues
-
-### Are there video tutorials?
-Check the [Examples & Tutorials](Examples-and-Tutorials) section for links to video content and community tutorials.
-
-### How do I stay updated?
-- **Star** the [GitHub repository](https://github.com/IvanMurzak/Unity-MCP)
-- **Watch** for repository notifications
-- **Follow** release announcements
-- **Join** community discussions
-
-## 🌟 Advanced Usage
-
-### Can I use Unity-MCP for automated testing?
-Yes! Unity-MCP enables AI-driven testing:
-- **Automated UI testing**: AI navigates interfaces
-- **Gameplay testing**: AI plays and evaluates games
-- **Performance testing**: AI generates test scenarios
-- **Regression testing**: AI validates functionality after changes
-
-### How do I deploy Unity-MCP in the cloud?
-Several deployment options:
-- **Docker containers**: Deploy to any container platform
-- **Kubernetes**: Scale across multiple nodes
-- **Cloud services**: AWS ECS, Google Cloud Run, Azure Container Instances
-- **Serverless**: Function-based deployments
-
-See our [Server Setup guide](Server-Setup) for cloud deployment details.
-
-### Can Unity-MCP work with version control?
-Unity-MCP works normally with Git and other VCS:
-- **Plugin files**: Commit to repository
-- **Generated content**: Use .gitignore for temporary files
-- **Configuration**: Version control settings files
-- **Collaboration**: Multiple developers can use Unity-MCP simultaneously
-
----
-
-**Have a question not covered here?** 
-- Check our [Troubleshooting guide](Troubleshooting)
-- Search [GitHub Issues](https://github.com/IvanMurzak/Unity-MCP/issues)
-- Ask in [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions)
-- Create a new issue if you found a bug
+- [GitHub Issues](https://github.com/IvanMurzak/Unity-MCP/issues) for bug reports
+- [GitHub Discussions](https://github.com/IvanMurzak/Unity-MCP/discussions) for questions
+- [Troubleshooting guide](Troubleshooting) for step-by-step solutions
