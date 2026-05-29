@@ -1,0 +1,73 @@
+Configuration.md
+  s_bfde2238b1cf67::t_68dcb8446ae1d4 35
+  s_bfde2238b1cf67::t_7efdad94dbb36d 40
+  s_bfde2238b1cf67::t_974780e84c0ae8 18-19
+  s_bfde2238b1cf67::t_8d75295a75eed7 7
+  s_bfde2238b1cf67::t_3c683068943a60 49
+Home.md
+  s_bfde2238b1cf67::t_068c5c3bc3a67f 58,64
+  s_bfde2238b1cf67::t_176a84e3bff5ed 33
+  s_bfde2238b1cf67::t_5f28e4d52f5127 76
+  s_bfde2238b1cf67::t_a4507b28549023 21
+Examples-and-Tutorials.md
+  s_bfde2238b1cf67::t_5f28e4d52f5127 3
+  s_bfde2238b1cf67::t_70646b9878d909 239,242
+Installation-Guide.md
+  s_bfde2238b1cf67::t_a4507b28549023 3,87
+  s_bfde2238b1cf67::t_068c5c3bc3a67f 71,102
+FAQ.md
+  s_bfde2238b1cf67::t_0b52a8ebad0f71 15,17
+  s_bfde2238b1cf67::t_515afd7941ca6c 67-68,74,77
+  s_bfde2238b1cf67::t_70646b9878d909 104
+  s_bfde2238b1cf67::t_068c5c3bc3a67f 45,96
+  s_bfde2238b1cf67::t_5f28e4d52f5127 59-60
+  s_bfde2238b1cf67::t_996883c71a89f8 41
+Troubleshooting.md
+  s_bfde2238b1cf67::t_068c5c3bc3a67f 35,69
+  s_bfde2238b1cf67::t_a4507b28549023 138
+  s_bfde2238b1cf67::t_b586470b9c192a 74,81
+  s_bfde2238b1cf67::t_996883c71a89f8 20
+API-Reference.md
+  s_bfde2238b1cf67::t_068c5c3bc3a67f 13,20,370
+  s_bfde2238b1cf67::t_996883c71a89f8 376
+  s_bfde2238b1cf67::t_a4507b28549023 43
+  s_bfde2238b1cf67::t_3c417534f85faf 103-104,109-124
+  s_bfde2238b1cf67::t_c37fa92c090225 360
+  s_bfde2238b1cf67::t_70646b9878d909 136-137,143-144,150-151,160,177,180,221,272,275,299,302
+Custom-Tools-Development.md
+  s_bfde2238b1cf67::t_70646b9878d909 11-12,17,27,49,94,107,175,178,231,237-238,252,255,263,286,292-293,314,317,372,380
+Contributing.md
+  s_bfde2238b1cf67::t_cb49b3b18eb280 71
+  s_bfde2238b1cf67::t_70646b9878d909 177-182
+  s_bfde2238b1cf67::t_98cd2d063bdf7f 80-81
+  s_bfde2238b1cf67::t_d7ac37bfd5ac50 200
+  s_bfde2238b1cf67::t_dc66d8a6731b7d 212,215
+  s_bfde2238b1cf67::t_2bcbc8eef0bc35 228
+AI-Tools-Reference.md
+  s_bfde2238b1cf67::t_a9f609933c1e94 102,109,111,116
+  s_bfde2238b1cf67::t_394c7bc80b4e03 3
+  s_bfde2238b1cf67::t_fe688ff7443483 130-146,149
+  s_bfde2238b1cf67::t_5f7cce8f894851 9,11
+  s_bfde2238b1cf67::t_761ced585efaa9 31
+Getting-Started.md
+  s_bfde2238b1cf67::t_bd43a640f06a87 3,55,57,64,70-72
+Server-Setup.md
+  s_bfde2238b1cf67::t_0a261ef8772aa1 27
+  s_bfde2238b1cf67::t_ab5a13f5fe4031 38-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "2c12fb3bcc9335b2ce67a2856daa6ef3fcae5bbb",
+  "prompts": {},
+  "sessions": {
+    "s_bfde2238b1cf67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc91a3aa-6f71-40d8-a701-7ba0636d1bba",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Ivan Murzak <Ivan.D.Murzak@gmail.com>"
+    }
+  }
+}
