@@ -10,14 +10,14 @@ Unity-MCP has a three-layer communication architecture:
 MCP Client (Claude/Cursor/Copilot/etc.)
         |  stdio or streamableHttp
   Unity-MCP-Server  (ASP.NET Core + MCP SDK)
-        |  SignalR (deterministic port 50000-59999)
+        |  SignalR (deterministic port 20000-29999)
   Unity-MCP-Plugin  (Unity Editor/Runtime)
         |  Unity API (main thread)
       Unity Engine
 ```
 
 - **Client-to-Server**: stdio (JSON-RPC 2.0 over stdin/stdout) or streamableHttp
-- **Server-to-Plugin**: SignalR real-time connection on a deterministic port (SHA256 hash of the project path mapped to 50000-59999)
+- **Server-to-Plugin**: SignalR real-time connection on a deterministic port (SHA256 hash of the project path mapped to 20000-29999)
 
 ## Plugin Class Hierarchy
 
@@ -40,7 +40,7 @@ namespace com.IvanMurzak.Unity.MCP
 {
     public partial class UnityMcpPlugin : IDisposable
     {
-        public const string Version = "0.51.4";
+        public const string Version = "0.76.1";
 
         // Singleton tracking
         public static bool HasAnyInstance { get; }
@@ -100,8 +100,28 @@ namespace com.IvanMurzak.Unity.MCP
 {
     public partial class UnityMcpPluginRuntime : UnityMcpPlugin
     {
-        public static UnityMcpPluginRuntime Initialize();
+        // Returns a UnityMcpPluginBuilder; call .Build() then .Connect().
+        public static UnityMcpPluginBuilder Initialize(Action<IMcpPluginBuilder>? configure = null);
     }
+}
+```
+
+Typical game-build entry point:
+
+```csharp
+[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+static void SetupMcp()
+{
+    var mcpPlugin = UnityMcpPluginRuntime.Initialize(builder =>
+        {
+            builder.WithConfig(c =>
+            {
+                c.Host  = "http://localhost:8080";
+                c.Token = "my-token";
+            });
+        })
+        .Build();
+    mcpPlugin.Connect();
 }
 ```
 
@@ -113,22 +133,22 @@ Unity-MCP uses six attributes for registering tools, prompts, and resources. All
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginToolType]` | Class | Marks a class as containing MCP tools |
-| `[McpPluginTool]` | Method | Marks a method as a callable MCP tool |
+| `[AiToolType]` | Class | Marks a class as containing MCP tools |
+| `[AiTool]` | Method | Marks a method as a callable MCP tool |
 
 ### Prompt Attributes
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginPromptType]` | Class | Marks a class as containing MCP prompts |
-| `[McpPluginPrompt]` | Method | Marks a method as an MCP prompt |
+| `[AiPromptType]` | Class | Marks a class as containing MCP prompts |
+| `[AiPrompt]` | Method | Marks a method as an MCP prompt |
 
 ### Resource Attributes
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginResourceType]` | Class | Marks a class as containing MCP resources |
-| `[McpPluginResource]` | Method | Marks a method as an MCP resource endpoint |
+| `[AiResourceType]` | Class | Marks a class as containing MCP resources |
+| `[AiResource]` | Method | Marks a method as an MCP resource endpoint |
 
 ## Tool Development
 
@@ -137,7 +157,7 @@ Unity-MCP uses six attributes for registering tools, prompts, and resources. All
 Each tool category is a `partial` class with one operation per file. This keeps files focused and allows the class to share error helpers and constants:
 
 ```
-Tool_Assets.cs                    — [McpPluginToolType], shared Error class
+Tool_Assets.cs                    — [AiToolType], shared Error class
 Tool_Assets.Find.cs               — assets-find tool
 Tool_Assets.GetData.cs            — assets-get-data tool
 Tool_Assets.Modify.cs             — assets-modify tool
@@ -154,10 +174,10 @@ using com.IvanMurzak.McpPlugin;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginToolType]
+    [AiToolType]
     public partial class Tool_Example
     {
-        [McpPluginTool
+        [AiTool
         (
             "example-do-something",
             Title = "Example / Do Something",
@@ -198,7 +218,7 @@ Key conventions:
 
 ### Tool Hints
 
-The `[McpPluginTool]` attribute supports several hint properties:
+The `[AiTool]` attribute supports several hint properties:
 
 | Hint | Type | Description |
 |------|------|-------------|
@@ -249,10 +269,10 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginPromptType]
+    [AiPromptType]
     public partial class Prompt_MyCategory
     {
-        [McpPluginPrompt(Name = "my-prompt-name", Role = Role.User)]
+        [AiPrompt(Name = "my-prompt-name", Role = Role.User)]
         [Description("Human-readable description of what this prompt guides the AI to do.")]
         public string MyPrompt()
         {
@@ -276,10 +296,10 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginResourceType]
+    [AiResourceType]
     public partial class Resource_Example
     {
-        [McpPluginResource
+        [AiResource
         (
             Name = "Example Resource",
             Route = "example://data/{id}",
@@ -337,7 +357,7 @@ Supporting types include `GameObjectData`, `ComponentData`, `SceneData`, plus `*
 The plugin configuration file is stored at:
 
 ```
-Assets/Resources/AI-Game-Developer-Config.json
+UserSettings/AI-Game-Developer-Config.json
 ```
 
 It stores: host, timeout, transport method, log level, keep-alive setting, and per-feature enable/disable for all tools, prompts, and resources.
@@ -347,13 +367,13 @@ It stores: host, timeout, transport method, log level, keep-alive setting, and p
 The `UnityConnectionConfig` class holds connection parameters:
 
 - **Host**: Default `localhost`
-- **Port**: Deterministic from project path (SHA256 hash mapped to 50000-59999)
+- **Port**: Deterministic from project path (SHA256 hash mapped to 20000-29999)
 - **Token**: Cryptographically random URL-safe token for authentication
 - **Transport**: `streamableHttp` (default) or `stdio`
 
 ### Server Binary
 
-The MCP Server binary is automatically downloaded from GitHub releases to `Library/mcp-server/{platform}/` (win-x64, osx-x64, linux-x64). The plugin auto-starts it on editor load via `[InitializeOnLoad]`.
+The MCP Server binary is automatically downloaded from GitHub releases to `Library/mcp-server/{platform}/` (one binary per OS and CPU architecture: `win-x64`, `win-x86`, `win-arm64`, `osx-x64`, `osx-arm64`, `linux-x64`, `linux-arm64`). The plugin auto-starts it on editor load via `[InitializeOnLoad]`.
 
 ## MCP Protocol Messages
 

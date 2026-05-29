@@ -1,6 +1,6 @@
 # Installation Guide
 
-Version **0.51.4** | Minimum Unity **2022.3**
+Version **0.76.1** | Minimum Unity **2022.3**
 
 Setting up AI Game Developer (Unity MCP) takes a few minutes. Install the plugin, pick your AI client, and click **Configure**.
 
@@ -68,7 +68,7 @@ That is it. The plugin handles everything else automatically:
 
 - The MCP server binary is **auto-downloaded** to `Library/mcp-server/{platform}/` on first load.
 - The server is **auto-started** when Unity opens (via `[InitializeOnLoad]`).
-- The connection port is **deterministic** -- it is derived from a SHA256 hash of your project path, mapped to the range 50000--59999. You do not need to choose or remember a port number.
+- The connection port is **deterministic** -- it is derived from a SHA256 hash of your project path, mapped to the range 20000--29999. You do not need to choose or remember a port number.
 
 There is no manual server setup required.
 
@@ -84,7 +84,7 @@ The plugin (`com.ivanmurzak.unity.mcp`) brings the following dependencies automa
 | :--- | :--- |
 | `com.unity.test-framework` | 1.1.33 |
 | `com.unity.modules.uielements` | 1.0.0 |
-| `extensions.unity.playerprefsex` | 2.1.2 |
+| `extensions.unity.playerprefsex` | 2.1.5 |
 | `org.nuget.microsoft.aspnetcore.signalr.client` | 10.0.3 |
 | `org.nuget.microsoft.aspnetcore.signalr.protocols.json` | 10.0.3 |
 | `org.nuget.microsoft.codeanalysis.csharp` (Roslyn) | 4.14.0 |
@@ -99,5 +99,5 @@ All NuGet-scoped packages are resolved through the OpenUPM registry (`package.op
 
 - **"Server not starting"** -- The binary is downloaded asynchronously on first load. Check the Unity console for download progress. Ensure your machine has internet access.
 - **AI client says "no tools"** -- Restart the AI client *after* Unity is open and the plugin is connected.
-- **Port conflict** -- The deterministic port (50000--59999) is unlikely to conflict, but if it does, you can override it in the AI Game Developer window.
+- **Port conflict** -- The deterministic port (20000--29999) is unlikely to conflict, but if it does, you can override it in the AI Game Developer window.
 - **Spaces in project path** -- Move your project to a path without spaces.

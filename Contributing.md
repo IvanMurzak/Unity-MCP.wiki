@@ -68,7 +68,7 @@ dotnet run --project com.IvanMurzak.Unity.MCP.Server.csproj -- --client-transpor
 Requires Node.js:
 
 ```bash
-Commands/start_mcp_inspector.bat
+Unity-MCP-Plugin/Commands/start_mcp_inspector.bat
 ```
 
 ### Running Tests
@@ -77,8 +77,8 @@ Tests run inside the Unity Editor via `Window > General > Test Runner`.
 
 | Mode | Path |
 |------|------|
-| EditMode | `Assets/root/Tests/Editor` |
-| PlayMode | `Assets/root/Tests/Runtime` |
+| EditMode | `Packages/com.ivanmurzak.unity.mcp/Tests/Editor` |
+| PlayMode | `Packages/com.ivanmurzak.unity.mcp/Tests/Runtime` |
 
 Testing patterns:
 - Extend `BaseTest` -- provides `[UnitySetUp]` (initializes singleton, creates logger) and `[UnityTearDown]` (destroys all GameObjects).
@@ -174,12 +174,12 @@ return "[Error] GameObject name cannot be null or empty";
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginToolType]` | Class | Marks a class as containing MCP tools |
-| `[McpPluginTool]` | Method | Marks a method as a callable MCP tool |
-| `[McpPluginPromptType]` | Class | Marks a class as containing MCP prompts |
-| `[McpPluginPrompt]` | Method | Marks a method as an MCP prompt |
-| `[McpPluginResourceType]` | Class | Marks a class as containing MCP resources |
-| `[McpPluginResource]` | Method | Marks a method as an MCP resource |
+| `[AiToolType]` | Class | Marks a class as containing MCP tools |
+| `[AiTool]` | Method | Marks a method as a callable MCP tool |
+| `[AiPromptType]` | Class | Marks a class as containing MCP prompts |
+| `[AiPrompt]` | Method | Marks a method as an MCP prompt |
+| `[AiResourceType]` | Class | Marks a class as containing MCP resources |
+| `[AiResource]` | Method | Marks a method as an MCP resource |
 
 ### Plugin Architecture
 
@@ -197,7 +197,7 @@ Located in `.github/workflows/`:
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `release.yml` | Push to `main` | Full release pipeline (18-combination test matrix: 3 Unity versions x 3 test modes x 2 OS) |
+| `release.yml` | Push to `main` | Full release pipeline (test matrix: 3 Unity versions — 2022.3.62f3, 2023.2.22f1, 6000.3.1f1 — in EditMode + Standalone; PlayMode jobs currently disabled) |
 | `test_pull_request.yml` | PR to `main`/`dev` | Validates all test matrix combinations |
 | `deploy.yml` | Release published / manual | NuGet + Docker Hub deploy |
 | `deploy_server_executables.yml` | Release published | Cross-platform binary upload to GitHub Releases |
@@ -209,10 +209,10 @@ PRs from untrusted contributors require the `ci-ok` label from a maintainer befo
 
 ### Version Bumping
 
-Version is sourced from `Unity-MCP-Plugin/Assets/root/package.json`. To update all version references across the repo:
+Version is sourced from `Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/package.json`. To update all version references across the repo:
 
 ```powershell
-.\bump-version.ps1 <version>
+.\commands\bump-version.ps1 <version>
 ```
 
 ## Project Structure Overview
@@ -225,7 +225,7 @@ Unity-MCP/
 │   ├── build-all.sh           # Cross-platform build (Linux/macOS)
 │   └── build-all.ps1          # Cross-platform build (Windows)
 ├── Unity-MCP-Plugin/          # Unity Editor/Runtime plugin
-│   └── Assets/root/
+│   └── Packages/com.ivanmurzak.unity.mcp/
 │       ├── Runtime/           # Core runtime code
 │       ├── Editor/Scripts/
 │       │   ├── API/

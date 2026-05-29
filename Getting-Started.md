@@ -1,6 +1,6 @@
 # Getting Started
 
-Version **0.51.4** | 52 tools | 48 prompts | 1 resource
+Version **0.76.1** | 71 tools | 46 prompts | 1 resource
 
 This guide walks you from a fresh install to your first AI-driven Unity workflow.
 
@@ -52,22 +52,24 @@ After configuration:
 
 ### Key details
 
-- **Config file**: `Assets/Resources/AI-Game-Developer-Config.json` (auto-created).
+- **Config file**: `UserSettings/AI-Game-Developer-Config.json` (auto-created).
 - **Menu path**: `Window / AI Game Developer`.
-- **Port**: Deterministic, derived from SHA256 of your project path, mapped to 50000--59999. You do not need to set it manually.
+- **Port**: Deterministic, derived from SHA256 of your project path, mapped to 20000--29999. You do not need to set it manually.
 - **Communication**: The plugin talks to the MCP server over SignalR. The AI client talks to the MCP server over stdio (local) or streamableHttp (remote).
 
 ---
 
 ## What Can You Do?
 
-The plugin ships with **52 tools**, **48 prompts**, and **1 resource** across these categories:
+The plugin ships with **71 tools**, **46 prompts**, and **1 resource** across these categories:
 
 **Project and Assets** -- find, create, copy, move, delete assets; manage materials, shaders, prefabs; install/remove packages.
 
 **Scene and Hierarchy** -- create, destroy, duplicate, find GameObjects; add/remove/modify components; open, save, create scenes; capture screenshots from Scene View, Game View, or any camera.
 
-**Scripting and Editor** -- read/write/delete C# scripts; compile and execute code dynamically with Roslyn; call any method via reflection; run EditMode/PlayMode tests; read console logs; control play mode.
+**Scripting and Editor** -- read/write/delete C# scripts; compile and execute code dynamically with Roslyn; call any method via reflection; run EditMode/PlayMode tests; read and clear console logs; control play mode.
+
+**Profiling and Diagnostics** -- start/stop the profiler; capture frame timing; read memory, rendering, and script statistics; save and load profiler snapshots.
 
 All tools are available immediately after installation. You can also create your own custom MCP tools, prompts, and resources directly in your project code.
 

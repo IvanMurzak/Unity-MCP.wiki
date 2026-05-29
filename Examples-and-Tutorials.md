@@ -1,6 +1,6 @@
 # Examples and Tutorials
 
-Practical workflows using Unity-MCP's 52 tools, 48 prompts, and 1 resource. All examples show what you can ask your AI client to do once Unity-MCP is connected.
+Practical workflows using Unity-MCP's 71 tools, 46 prompts, and 1 resource. All examples show what you can ask your AI client to do once Unity-MCP is connected.
 
 ## Getting Started
 
@@ -236,10 +236,10 @@ The resource returns JSON with the full component data for the specified GameObj
 You can extend Unity-MCP with project-specific tools:
 
 ```csharp
-[McpPluginToolType]
+[AiToolType]
 public partial class Tool_MyCustom
 {
-    [McpPluginTool("my-custom-tool", Title = "My Custom Tool")]
+    [AiTool("my-custom-tool", Title = "My Custom Tool")]
     [Description("Does something project-specific.")]
     public string MyTool(
         [Description("Input parameter.")] string input

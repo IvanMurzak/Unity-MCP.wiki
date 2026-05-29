@@ -8,13 +8,13 @@ Unity-MCP uses an attribute-based system to register MCP tools, prompts, and res
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginToolType]` | Class | Marks a class as containing MCP tools |
-| `[McpPluginTool]` | Method | Marks a method as a callable MCP tool |
+| `[AiToolType]` | Class | Marks a class as containing MCP tools |
+| `[AiTool]` | Method | Marks a method as a callable MCP tool |
 | `[Description]` | Class or method or parameter | Provides AI-readable documentation |
 
 ### Partial Class Pattern
 
-Built-in tools use `partial` classes with one operation per file. For example, `Tool_GameObject` is declared once with `[McpPluginToolType]` in `GameObject.cs`, and each operation lives in its own file (`GameObject.Create.cs`, `GameObject.Find.cs`, etc.). This keeps files focused and easy to navigate.
+Built-in tools use `partial` classes with one operation per file. For example, `Tool_GameObject` is declared once with `[AiToolType]` in `GameObject.cs`, and each operation lives in its own file (`GameObject.Create.cs`, `GameObject.Find.cs`, etc.). This keeps files focused and easy to navigate.
 
 **Base class file** (`GameObject.cs`):
 
@@ -24,7 +24,7 @@ using com.IvanMurzak.McpPlugin;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginToolType]
+    [AiToolType]
     public partial class Tool_GameObject
     {
         // Shared helpers, error messages, constants
@@ -46,7 +46,7 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
     public partial class Tool_GameObject
     {
-        [McpPluginTool
+        [AiTool
         (
             "gameobject-create",
             Title = "GameObject / Create"
@@ -91,7 +91,7 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 
 ### Another Example: Read-Only Tool with Hints
 
-The `[McpPluginTool]` attribute supports optional hints such as `ReadOnlyHint` and `IdempotentHint`:
+The `[AiTool]` attribute supports optional hints such as `ReadOnlyHint` and `IdempotentHint`:
 
 ```csharp
 #nullable enable
@@ -104,7 +104,7 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
     public partial class Tool_Assets
     {
-        [McpPluginTool
+        [AiTool
         (
             "assets-find",
             Title = "Assets / Find",
@@ -172,10 +172,10 @@ using UnityEngine;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginToolType]
+    [AiToolType]
     public partial class Tool_MyCustom
     {
-        [McpPluginTool("mycustom-greet", Title = "MyCustom / Greet")]
+        [AiTool("mycustom-greet", Title = "MyCustom / Greet")]
         [Description("Returns a greeting message for the given name.")]
         public string Greet
         (
@@ -228,14 +228,14 @@ Use `[Description]` on every parameter to help the AI understand what to pass.
 
 ## Prompts
 
-Prompts provide pre-written instructions that an AI client can use as starting points. They are registered with `[McpPluginPromptType]` and `[McpPluginPrompt]`.
+Prompts provide pre-written instructions that an AI client can use as starting points. They are registered with `[AiPromptType]` and `[AiPrompt]`.
 
 ### Attribute Overview
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginPromptType]` | Class | Marks a class as containing MCP prompts |
-| `[McpPluginPrompt]` | Method | Marks a method as an MCP prompt |
+| `[AiPromptType]` | Class | Marks a class as containing MCP prompts |
+| `[AiPrompt]` | Method | Marks a method as an MCP prompt |
 
 ### Example: Prompt Class
 
@@ -249,10 +249,10 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 
 namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
-    [McpPluginPromptType]
+    [AiPromptType]
     public partial class Prompt_GameObjectComponent
     {
-        [McpPluginPrompt(Name = "add-standard-components", Role = Role.User)]
+        [AiPrompt(Name = "add-standard-components", Role = Role.User)]
         [Description("Add common Unity components like Rigidbody, Collider, and Renderer to selected GameObjects.")]
         public string AddStandardComponents()
         {
@@ -260,7 +260,7 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
                  + "MeshRenderer, MeshFilter, Collider, and Rigidbody as appropriate for the object type.";
         }
 
-        [McpPluginPrompt(Name = "setup-player-controller", Role = Role.User)]
+        [AiPrompt(Name = "setup-player-controller", Role = Role.User)]
         [Description("Create a basic player controller with movement scripts and necessary components.")]
         public string SetupPlayerController()
         {
@@ -283,14 +283,14 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 
 ## Resources
 
-Resources expose read-only data that AI clients can subscribe to or query. They are registered with `[McpPluginResourceType]` and `[McpPluginResource]`.
+Resources expose read-only data that AI clients can subscribe to or query. They are registered with `[AiResourceType]` and `[AiResource]`.
 
 ### Attribute Overview
 
 | Attribute | Target | Purpose |
 |-----------|--------|---------|
-| `[McpPluginResourceType]` | Class | Marks a class as containing MCP resources |
-| `[McpPluginResource]` | Method | Marks a method as an MCP resource |
+| `[AiResourceType]` | Class | Marks a class as containing MCP resources |
+| `[AiResource]` | Method | Marks a method as an MCP resource |
 
 ### Example: Resource Class
 
@@ -311,10 +311,10 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 {
     using Consts = McpPlugin.Common.Consts;
 
-    [McpPluginResourceType]
+    [AiResourceType]
     public partial class Resource_GameObject
     {
-        [McpPluginResource
+        [AiResource
         (
             Name = "GameObject from Current Scene by Path",
             Route = "gameobject://currentScene/{path}",
@@ -369,7 +369,7 @@ namespace com.IvanMurzak.Unity.MCP.Editor.API
 
 ## Discovery and Registration
 
-When the Unity Plugin starts (or after a script recompilation), it scans all loaded assemblies for classes decorated with `[McpPluginToolType]`, `[McpPluginPromptType]`, and `[McpPluginResourceType]`. Valid methods within those classes are automatically registered. The AI client sees them immediately in its tool/prompt/resource list.
+When the Unity Plugin starts (or after a script recompilation), it scans all loaded assemblies for classes decorated with `[AiToolType]`, `[AiPromptType]`, and `[AiResourceType]`. Valid methods within those classes are automatically registered. The AI client sees them immediately in its tool/prompt/resource list.
 
 No manual registration is needed. Just add the attributes and the framework handles the rest.
 
@@ -377,6 +377,6 @@ No manual registration is needed. Just add the attributes and the framework hand
 
 All built-in API classes live under `com.IvanMurzak.Unity.MCP.Editor.API`. The attribute types come from:
 
-- `com.IvanMurzak.McpPlugin` -- `[McpPluginToolType]`, `[McpPluginTool]`, `[McpPluginPromptType]`, `[McpPluginPrompt]`, `[McpPluginResourceType]`, `[McpPluginResource]`
+- `com.IvanMurzak.McpPlugin` -- `[AiToolType]`, `[AiTool]`, `[AiPromptType]`, `[AiPrompt]`, `[AiResourceType]`, `[AiResource]`
 - `com.IvanMurzak.McpPlugin.Common.Model` -- `Role`, `ResponseResourceContent`, `ResponseListResource`
 - `System.ComponentModel` -- `[Description]`

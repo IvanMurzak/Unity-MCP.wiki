@@ -18,7 +18,7 @@
 
 </div>
 
-**Unity-MCP** (v0.51.4) is a powerful bridge connecting **Unity** with modern AI models through the **Model Context Protocol (MCP)**.
+**Unity-MCP** (v0.76.1) is a powerful bridge connecting **Unity** with modern AI models through the **Model Context Protocol (MCP)**.
 It allows LLMs (like Claude, Gemini, OpenAI) to **see, understand, and control** your Unity project in real-time.
 
 > **Unlike simple chat assistants, Unity-MCP runs _inside_ your Unity Editor and compiled games.**
@@ -30,7 +30,7 @@ It allows LLMs (like Claude, Gemini, OpenAI) to **see, understand, and control**
 
 ### For Game Developers
 - **Supercharged Workflow**: Ask AI to "create a 3x3 grid of cubes" or "setup a lighting scene" and watch it happen instantly.
-- **52 Tools, 48 Prompts, 1 Resource**: Built-in capabilities across [12 tool categories](AI-Tools-Reference) — Assets, GameObject, Scene, Editor, Script, Package, Object, Reflection, Screenshot, Console, Tests, and Type.
+- **71 Tools, 46 Prompts, 1 Resource**: Built-in capabilities across [13 tool categories](AI-Tools-Reference) — Assets, GameObject, Scene, Editor, Script, Package, Object, Reflection, Screenshot, Console, Tests, Type, and Profiler.
 - **Custom Tools**: Create your own [MCP tools, prompts, and resources](Custom-Tools-Development) with simple C# attributes.
 - **Package Manager**: Install, remove, search, and list Unity packages using natural language.
 - **Reflection**: AI can find and execute *any* C# method in your project, even private ones or those in DLLs.
@@ -55,13 +55,13 @@ Unity-MCP uses a client-server-plugin architecture:
 MCP Client (Claude/Cursor/etc.)
         ↕ stdio or streamableHttp
   Unity-MCP-Server  (ASP.NET Core)
-        ↕ SignalR (port 50000-59999)
+        ↕ SignalR (port 20000-29999)
   Unity-MCP-Plugin  (Unity Editor/Runtime)
         ↕ Unity API (main thread)
       Unity Engine
 ```
 
-The port is deterministic — computed as SHA256 of your project path, mapped to range 50000-59999. The server binary is auto-downloaded to `Library/mcp-server/{platform}/` and auto-started when Unity opens.
+The port is deterministic — computed as SHA256 of your project path, mapped to range 20000-29999. The server binary is auto-downloaded to `Library/mcp-server/{platform}/` and auto-started when Unity opens.
 
 ---
 
@@ -73,7 +73,7 @@ The port is deterministic — computed as SHA256 of your project path, mapped to
 - **[Configuration](Configuration)**: Port, config file, and AI client settings.
 
 ### References
-- **[AI Tools Reference](AI-Tools-Reference)**: Complete list of 52 tools, 48 prompts, and 1 resource.
+- **[AI Tools Reference](AI-Tools-Reference)**: Complete list of 71 tools, 46 prompts, and 1 resource.
 - **[API Reference](API-Reference)**: Architecture, attributes, and extension patterns.
 - **[Custom Tools](Custom-Tools-Development)**: How to write your own tools, prompts, and resources.
 - **[Server Setup](Server-Setup)**: Manual server deployment and Docker.

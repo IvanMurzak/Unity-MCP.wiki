@@ -1,14 +1,14 @@
 # AI Tools Reference
 
-Unity-MCP (v0.51.4) exposes **52 tools**, **48 prompts**, and **1 resource** to AI models via the Model Context Protocol. These allow the AI to interact with the Unity Editor just like a human developer would.
+Unity-MCP (v0.76.1) exposes **71 tools**, **46 prompts**, and **1 resource** to AI models via the Model Context Protocol. These allow the AI to interact with the Unity Editor just like a human developer would.
 
 Tool names use kebab-case with a category prefix (e.g., `assets-find`, `gameobject-create`). All tools are fully implemented and available when the plugin is connected.
 
 ---
 
-## Tools (52)
+## Tools (71)
 
-### Assets (16)
+### Assets (17)
 
 | Tool ID | Title | Description |
 |---------|-------|-------------|
@@ -28,6 +28,7 @@ Tool names use kebab-case with a category prefix (e.g., `assets-find`, `gameobje
 | `assets-prefab-instantiate` | Assets / Prefab / Instantiate | Instantiate a prefab into the current active scene. |
 | `assets-material-create` | Assets / Create Material | Create a new material asset with a specified shader. Creates folders recursively if needed. |
 | `assets-shader-list-all` | Assets / List Shaders | List all available shaders in the project assets and packages. |
+| `assets-shader-get-data` | Assets / Shader / Get Data | Get detailed data about a shader asset — properties, subshaders, passes, and compilation messages. |
 
 ### GameObject (11)
 
@@ -98,19 +99,21 @@ Tool names use kebab-case with a category prefix (e.g., `assets-find`, `gameobje
 | `reflection-method-find` | Method C# / Find | Find methods in the project using C# Reflection. Searches all assemblies, including private methods. |
 | `reflection-method-call` | Method C# / Call | Call any C# method (including private) with specified parameters. Supports static and instance methods. |
 
-### Screenshot (3)
+### Screenshot (4)
 
 | Tool ID | Title | Description |
 |---------|-------|-------------|
 | `screenshot-camera` | Screenshot / Camera | Capture a screenshot from a camera (defaults to Main Camera) and return it as an image for LLM inspection. |
 | `screenshot-game-view` | Screenshot / Game View | Capture a screenshot from the Unity Editor Game View at its current resolution. |
 | `screenshot-scene-view` | Screenshot / Scene View | Capture a screenshot from the Unity Editor Scene View. |
+| `screenshot-isolated` | Screenshot / Isolated GameObject | Render a target GameObject in isolation from a chosen camera angle, with optional Composite (2x2) view. |
 
-### Console (1)
+### Console (2)
 
 | Tool ID | Title | Description |
 |---------|-------|-------------|
 | `console-get-logs` | Console / Get Logs | Retrieve Unity Editor log entries. Supports filtering by log type and limiting the number of entries. |
+| `console-clear-logs` | Console / Clear Logs | Clear the MCP log cache and the Unity Editor Console window. |
 
 ### Tests (1)
 
@@ -124,9 +127,26 @@ Tool names use kebab-case with a category prefix (e.g., `assets-find`, `gameobje
 |---------|-------|-------------|
 | `type-get-json-schema` | Type / Get Json Schema | Generate a JSON Schema for a given C# type name using reflection. Supports primitives, enums, arrays, generics, dictionaries, and complex objects. |
 
+### Profiler (12)
+
+| Tool ID | Title | Description |
+|---------|-------|-------------|
+| `profiler-start` | Profiler / Start | Enable Unity's runtime profiler and open the Profiler window. |
+| `profiler-stop` | Profiler / Stop | Disable Unity's runtime profiler. |
+| `profiler-get-status` | Profiler / Get Status | Return the profiler's enabled state, active modules, max-used memory, and platform support. |
+| `profiler-capture-frame` | Profiler / Capture Frame | Capture the current frame's timing info (delta time, FPS, frame counts, runtime). |
+| `profiler-get-memory-stats` | Profiler / Get Memory Stats | Return a memory statistics snapshot (reserved, allocated, mono heap, graphics) in MB. |
+| `profiler-get-rendering-stats` | Profiler / Get Rendering Stats | Return frame timing, FPS, vsync, target frame rate, threading mode, and graphics device type. |
+| `profiler-get-script-stats` | Profiler / Get Script Stats | Return script execution timing plus Mono / GC memory usage in MB. |
+| `profiler-list-modules` | Profiler / List Modules | List all known profiler module names with their local enabled flag. |
+| `profiler-enable-module` | Profiler / Enable Module | Toggle the local enabled flag for a named profiler module. |
+| `profiler-clear-data` | Profiler / Clear Data | Discard all frames currently held by the Editor Profiler. |
+| `profiler-save-data` | Profiler / Save Data | Save a snapshot of profiler-derived stats to a JSON file. |
+| `profiler-load-data` | Profiler / Load Data | Read back a previously-saved profiler JSON snapshot. |
+
 ---
 
-## Prompts (48)
+## Prompts (46)
 
 Prompts are predefined instruction templates that guide the AI in common Unity development tasks. Each prompt has a kebab-case name and returns a user-role message for the AI to act upon.
 

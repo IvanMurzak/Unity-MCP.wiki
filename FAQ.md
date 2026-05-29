@@ -12,9 +12,9 @@ Yes. It is open source under the Apache 2.0 License.
 
 ### Which AI clients are supported?
 
-Unity-MCP includes built-in configurators for 14 AI clients:
+Unity-MCP includes built-in configurators for 14 AI clients, plus a **Custom** option for any other MCP client:
 
-Antigravity, Claude Code, Claude Desktop, Codex, Cursor, Custom, Gemini, GitHub Copilot CLI, KiloCode, OpenCode, Rider, UnityAi, VS Code Copilot, and VS Copilot.
+Antigravity, Claude Code, Claude Desktop, Cline, Codex, Cursor, Gemini, GitHub Copilot CLI, KiloCode, OpenCode, Rider, UnityAi, VS Code Copilot, and VS Copilot.
 
 ### What Unity versions are supported?
 
@@ -38,11 +38,11 @@ The MCP Server bridges the AI client and the Unity plugin. The AI client connect
 
 ### How does the server start?
 
-The plugin auto-downloads the server binary from GitHub Releases to `Library/mcp-server/{platform}/` (win-x64, osx-x64, or linux-x64). On Unity Editor load, the plugin automatically starts the server. No manual setup is required.
+The plugin auto-downloads the server binary from GitHub Releases to `Library/mcp-server/{platform}/` (one binary per OS and CPU architecture, e.g. `win-x64`, `osx-arm64`, `linux-x64`). On Unity Editor load, the plugin automatically starts the server. No manual setup is required.
 
 ### What port does it use?
 
-The port is **deterministic**: a SHA256 hash of the Unity project directory path, mapped to the range **50000-59999**. The same project always uses the same port. You do not configure the port manually.
+The port is **deterministic**: a SHA256 hash of the Unity project directory path, mapped to the range **20000-29999**. The same project always uses the same port. You do not configure the port manually.
 
 ### What are the plugin classes?
 
@@ -56,24 +56,25 @@ Namespace: `com.IvanMurzak.Unity.MCP`
 
 ### How many tools, prompts, and resources are available?
 
-- **52 tools** across 12 categories
-- **48 prompts** across 6 categories
+- **71 tools** across 13 categories
+- **46 prompts** across 6 categories
 - **1 resource** (GameObject hierarchy from current scene)
 
 ### What tool categories are available?
 
 | Category | Count | Examples |
 |----------|-------|---------|
-| Assets | 16 | `assets-find`, `assets-modify`, `assets-delete`, `assets-copy`, `assets-move`, `assets-prefab-create`, `assets-material-create` |
+| Assets | 17 | `assets-find`, `assets-modify`, `assets-delete`, `assets-copy`, `assets-move`, `assets-prefab-create`, `assets-material-create`, `assets-shader-get-data` |
+| Profiler | 12 | `profiler-start`, `profiler-stop`, `profiler-get-status`, `profiler-get-memory-stats`, `profiler-capture-frame` |
 | GameObject | 11 | `gameobject-create`, `gameobject-find`, `gameobject-modify`, `gameobject-destroy`, `gameobject-component-add` |
 | Scene | 7 | `scene-create`, `scene-open`, `scene-save`, `scene-list-opened`, `scene-unload` |
 | Editor | 4 | `editor-application-get-state`, `editor-application-set-state`, `editor-selection-get`, `editor-selection-set` |
 | Script | 4 | `script-read`, `script-update-or-create`, `script-delete`, `script-execute` |
 | Package | 4 | `package-add`, `package-remove`, `package-list`, `package-search` |
-| Screenshot | 3 | `screenshot-camera`, `screenshot-game-view`, `screenshot-scene-view` |
+| Screenshot | 4 | `screenshot-camera`, `screenshot-game-view`, `screenshot-scene-view`, `screenshot-isolated` |
 | Object | 2 | `object-get-data`, `object-modify` |
 | Reflection | 2 | `reflection-method-find`, `reflection-method-call` |
-| Console | 1 | `console-get-logs` |
+| Console | 2 | `console-get-logs`, `console-clear-logs` |
 | Tests | 1 | `tests-run` |
 | Type | 1 | `type-get-json-schema` |
 
@@ -92,7 +93,7 @@ Namespace: `com.IvanMurzak.Unity.MCP`
 
 ### Where is the configuration file?
 
-`Assets/Resources/AI-Game-Developer-Config.json` -- auto-created by the plugin. It stores host, timeout, transport, log level, and per-feature enable/disable for all tools, prompts, and resources.
+`UserSettings/AI-Game-Developer-Config.json` -- auto-created by the plugin. It stores host, timeout, transport, log level, and per-feature enable/disable for all tools, prompts, and resources.
 
 ### Where is the plugin UI?
 
@@ -100,7 +101,7 @@ Namespace: `com.IvanMurzak.Unity.MCP`
 
 ### Can I add custom tools?
 
-Yes. Create a class with `[McpPluginToolType]` and add methods with `[McpPluginTool]`. Wrap Unity API calls in `MainThread.Instance.Run()`. See the [Custom Tools Development](Custom-Tools-Development) guide for details.
+Yes. Create a class with `[AiToolType]` and add methods with `[AiTool]`. Wrap Unity API calls in `MainThread.Instance.Run()`. See the [Custom Tools Development](Custom-Tools-Development) guide for details.
 
 ### Can I disable specific tools or prompts?
 

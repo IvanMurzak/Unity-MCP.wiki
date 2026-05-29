@@ -24,7 +24,7 @@ An additional `External` state indicates that an external server process (not ma
 
 ### Port Assignment
 
-The server port is **deterministic** -- it is computed from a SHA256 hash of your Unity project's directory path, mapped to the range **50000 -- 59999**. This means:
+The server port is **deterministic** -- it is computed from a SHA256 hash of your Unity project's directory path, mapped to the range **20000 -- 29999** (chosen to avoid Windows ephemeral/reserved ports). This means:
 
 - The same project always gets the same port.
 - Different projects get different ports, allowing multiple Unity instances to run simultaneously.
@@ -35,6 +35,8 @@ The server port is **deterministic** -- it is computed from a SHA256 hash of you
 | Platform | Path |
 | :--- | :--- |
 | Windows (x64) | `Library/mcp-server/win-x64/unity-mcp-server.exe` |
+| Windows (x86) | `Library/mcp-server/win-x86/unity-mcp-server.exe` |
+| Windows (ARM64) | `Library/mcp-server/win-arm64/unity-mcp-server.exe` |
 | macOS (Intel) | `Library/mcp-server/osx-x64/unity-mcp-server` |
 | macOS (Apple Silicon) | `Library/mcp-server/osx-arm64/unity-mcp-server` |
 | Linux (x64) | `Library/mcp-server/linux-x64/unity-mcp-server` |

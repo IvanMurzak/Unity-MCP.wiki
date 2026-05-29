@@ -17,7 +17,7 @@ Unity-MCP uses **SignalR** for communication between the plugin and the MCP serv
 
 ### Server Not Starting
 
-The plugin automatically downloads the server binary to `Library/mcp-server/{platform}/` (where platform is `win-x64`, `osx-x64`, or `linux-x64`) and starts it on Unity Editor load.
+The plugin automatically downloads the server binary to `Library/mcp-server/{platform}/` (where platform is your OS + CPU architecture, e.g. `win-x64`, `osx-arm64`, `linux-x64`) and starts it on Unity Editor load.
 
 **Check for the server binary:**
 - Look in your Unity project at `Library/mcp-server/` for the platform-specific folder
@@ -32,7 +32,7 @@ The plugin automatically downloads the server binary to `Library/mcp-server/{pla
 
 ### Port Conflicts
 
-Unity-MCP uses a **deterministic port** based on the SHA256 hash of your Unity project path, mapped to the range **50000-59999**. This means the same project always uses the same port, and different projects use different ports.
+Unity-MCP uses a **deterministic port** based on the SHA256 hash of your Unity project path, mapped to the range **20000-29999**. This means the same project always uses the same port, and different projects use different ports.
 
 If another process is using that port:
 - The plugin detects an external server on the port and enters `External` mode
@@ -66,18 +66,19 @@ The AI client (Claude Desktop, Cursor, VS Code Copilot, etc.) connects to the MC
 
 The plugin configuration is stored at:
 ```
-Assets/Resources/AI-Game-Developer-Config.json
+UserSettings/AI-Game-Developer-Config.json
 ```
 
 ### Supported AI Clients
 
-Unity-MCP includes built-in configurators for 14 AI clients:
+Unity-MCP includes built-in configurators for 14 AI clients, plus a **Custom** option for any other MCP client:
 
 | Client | Configurator |
 |--------|-------------|
 | Antigravity | AntigravityConfigurator |
 | Claude Code | ClaudeCodeConfigurator |
 | Claude Desktop | ClaudeDesktopConfigurator |
+| Cline | ClineConfigurator |
 | Codex | CodexConfigurator |
 | Cursor | CursorConfigurator |
 | Gemini | GeminiConfigurator |
@@ -134,7 +135,7 @@ If nothing else works:
 ## Getting Help
 
 Before filing an issue:
-1. Note your Unity version, OS, and Unity-MCP version (current: 0.51.4)
+1. Note your Unity version, OS, and Unity-MCP version (current: 0.76.1)
 2. Copy the full error from the Unity Console
 3. Check [existing issues](https://github.com/IvanMurzak/Unity-MCP/issues) on GitHub
 

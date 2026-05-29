@@ -4,7 +4,7 @@ In most cases, no manual configuration is needed. The Unity plugin auto-configur
 
 ## Plugin Configuration (Unity)
 
-The plugin stores its settings in `Assets/Resources/AI-Game-Developer-Config.json` (auto-created on first launch). Open the configuration dashboard via the Unity menu:
+The plugin stores its settings in `UserSettings/AI-Game-Developer-Config.json` (auto-created on first launch). Open the configuration dashboard via the Unity menu:
 
 **Window > AI Game Developer**
 
@@ -15,8 +15,8 @@ The `AI-Game-Developer-Config.json` file contains the following settings:
 | Setting | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `host` | string | `http://localhost:<port>` | Server URL. Port is auto-generated (see below). |
-| `keepConnected` | bool | `false` | Whether the plugin should maintain a persistent connection. |
-| `keepServerRunning` | bool | `false` | Whether the server process should stay running across sessions. |
+| `keepConnected` | bool | `true` | Whether the plugin should maintain a persistent connection. Defaults to `false` in CI environments. |
+| `keepServerRunning` | bool | `true` | Whether the server process should stay running across sessions. Defaults to `false` in CI environments. |
 | `generateSkillFiles` | bool | `false` | Whether to generate skill files for the AI agent. |
 | `transportMethod` | string | `streamableHttp` | Transport method: `streamableHttp` or `stdio`. |
 | `authOption` | string | `none` | Authorization mode: `none` or `required`. |
@@ -32,12 +32,12 @@ The `AI-Game-Developer-Config.json` file contains the following settings:
 The port is **not** a fixed value like 8080. It is deterministically generated from your Unity project's directory path:
 
 - Algorithm: SHA256 hash of the lowercase project directory path
-- Port range: **50000 -- 59999**
+- Port range: **20000 -- 29999** (chosen to avoid Windows ephemeral/reserved ports)
 - The same project path always produces the same port, so multiple Unity projects can run simultaneously without port conflicts.
 
 ## AI Agent Configurators
 
-The plugin includes **14 configurators** that auto-generate MCP configuration files for supported AI clients. Each configurator supports both **stdio** and **HTTP (streamableHttp)** transport modes and handles platform-specific config file paths (Windows vs. macOS/Linux).
+The plugin includes **15 configurators** that auto-generate MCP configuration files for supported AI clients. Each configurator supports both **stdio** and **HTTP (streamableHttp)** transport modes and handles platform-specific config file paths (Windows vs. macOS/Linux).
 
 To use a configurator, open **Window > AI Game Developer**, select the AI agent tab, and click the configure button. The plugin writes the appropriate config file automatically.
 
@@ -46,6 +46,7 @@ To use a configurator, open **Window > AI Game Developer**, select the AI agent 
 | **Antigravity** | `~/.gemini/antigravity/mcp_config.json` | Google Antigravity AI agent. |
 | **Claude Code** | `.mcp.json` (project root) | Anthropic Claude Code CLI. Recommended over Claude Desktop. |
 | **Claude Desktop** | `%APPDATA%/Claude/claude_desktop_config.json` (Win) or `~/Library/Application Support/Claude/claude_desktop_config.json` (Mac) | Claude Desktop app. STDIO only -- does not support HTTP transport. |
+| **Cline** | `<VS Code globalStorage>/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` | Cline VS Code extension. |
 | **Codex** | `.codex/config.toml` (project root) | OpenAI Codex CLI. Uses TOML config format. |
 | **Cursor** | `.cursor/mcp.json` (project root) | Cursor AI-powered code editor. |
 | **Custom** | N/A | Generic configurator for any MCP-compatible client. Displays raw JSON/Docker commands for manual copy-paste. |
