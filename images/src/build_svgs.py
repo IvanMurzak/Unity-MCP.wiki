@@ -19,8 +19,11 @@ def hero():
     for i, (t, x, y) in enumerate(pills):
         s, w = K.pill(x, y, t)
         chips.append(s)
-        wires.append(K.wire(f"M{x + w / 2} {y + 17} L{cx} {cy}", color=K.BLUE if i % 2 == 0 else K.RED_TEXT, dur=2.4, begin=i * 0.6))
-    core = K.card(cx - 100, cy - 36, 200, 72, "Unity", "Editor plugin", accent="red")
+        px, py = x + w / 2, y + 17
+        d = ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
+        ex, ey = cx + (px - cx) * 82 / d, cy + (py - cy) * 82 / d  # stop at the outer orbit ring
+        wires.append(K.wire(f"M{px} {py} L{ex:.1f} {ey:.1f}", color=K.BLUE if i % 2 == 0 else K.RED_TEXT, dur=2.4, begin=i * 0.6))
+    core = K.mark(cx, cy, 64)
     return K.hero("Unity ", "MCP", "AI Game Developer",
                   ["AI skills, MCP tools and a CLI", "for the Unity Editor and your game."],
                   ["Unity 2022.3+", "RQL", "Skills", "CLI"],
@@ -79,7 +82,7 @@ def terminal():
         {"cmd": "unity-mcp-cli wait-for-ready ./MyGame"},
         {"cmd": "unity-mcp-cli setup-skills claude-code ./MyGame"},
     ]
-    return K.terminal(lines, title="~/MyGame", hold=10.0, label="Terminal: install unity-mcp-cli, install the plugin, sign in, open the project, generate skills")
+    return K.terminal(lines, title="~/MyGame", hold=8.0, label="Terminal: install unity-mcp-cli, install the plugin, sign in, open the project, generate skills")
 
 
 K.write(os.path.join(OUT, "hero.svg"), hero())

@@ -4,8 +4,7 @@ Three steps: install the plugin, connect your AI agent, ask for something.
 
 <img src="images/cli-terminal.svg" alt="Terminal: npm install -g unity-mcp-cli, install-plugin, login, open, wait-for-ready, setup-skills" width="100%">
 
-> [!IMPORTANT]
-> The Unity project path must not contain spaces: `C:/Projects/MyGame` works, `C:/My Projects/MyGame` does not.
+> **Important:** the Unity project path must not contain spaces: `C:/Projects/MyGame` works, `C:/My Projects/MyGame` does not.
 
 ## 1. Install the plugin
 
