@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="images/hero.svg" alt="Unity MCP: AI skills, MCP tools and a CLI for the Unity Editor and Runtime" width="100%">
+<p><img src="images/hero.svg" alt="Unity MCP: AI skills, MCP tools and a CLI for the Unity Editor and Runtime" width="100%"></p>
 
-[![OpenUPM](https://img.shields.io/npm/v/com.ivanmurzak.unity.mcp?label=OpenUPM&registry_uri=https://package.openupm.com&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://openupm.com/packages/com.ivanmurzak.unity.mcp/) [![CLI](https://img.shields.io/npm/v/unity-mcp-cli?label=CLI&logo=npm&color=BE185D&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://www.npmjs.com/package/unity-mcp-cli) [![Docker](https://img.shields.io/docker/v/aigamedeveloper/mcp-server?sort=semver&label=Docker&logo=docker&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://hub.docker.com/r/aigamedeveloper/mcp-server) [![Unity](https://img.shields.io/badge/Unity-2022.3%2B-0E7490?logo=unity&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://unity.com/releases/editor/archive) [![Release](https://img.shields.io/github/actions/workflow/status/IvanMurzak/Unity-MCP/release.yml?label=Release&logo=githubactions&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/actions/workflows/release.yml) [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://discord.gg/cfbdMZX99G) [![License](https://img.shields.io/github/license/IvanMurzak/Unity-MCP?label=License&color=047857&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/blob/main/LICENSE)
+[![OpenUPM](https://img.shields.io/npm/v/com.ivanmurzak.unity.mcp?label=OpenUPM&registry_uri=https://package.openupm.com&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://openupm.com/packages/com.ivanmurzak.unity.mcp/) [![CLI](https://img.shields.io/npm/v/unity-mcp-cli?label=CLI&logo=npm&color=BE185D&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://www.npmjs.com/package/unity-mcp-cli) [![Docker](https://img.shields.io/docker/v/aigamedeveloper/mcp-server?sort=semver&label=Docker&logo=docker&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://hub.docker.com/r/aigamedeveloper/mcp-server) [![Unity](https://img.shields.io/badge/Unity-2022.3%2B-0E7490?logo=unity&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://unity.com/releases/editor/archive)<br>
+[![Release](https://img.shields.io/github/actions/workflow/status/IvanMurzak/Unity-MCP/release.yml?label=Release&logo=githubactions&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/actions/workflows/release.yml) [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://discord.gg/cfbdMZX99G) [![License](https://img.shields.io/github/license/IvanMurzak/Unity-MCP?label=License&color=047857&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/blob/main/LICENSE)
 
 </div>
 
@@ -44,3 +45,8 @@ Since 1.0.0 most Editor work goes through **RQL**, a query language over the Edi
 - MCP server: [IvanMurzak/GameDev-MCP-Server](https://github.com/IvanMurzak/GameDev-MCP-Server)
 - Tools registry online: [ai-game.dev/docs/tools](https://ai-game.dev/docs/tools)
 - Community: [Discord](https://discord.gg/cfbdMZX99G) · [Issues](https://github.com/IvanMurzak/Unity-MCP/issues)
+
+
+<div align="center">
+  <a href="https://stand-with-ukraine.pp.ua"><img src="https://raw.githubusercontent.com/IvanMurzak/IvanMurzak/main/images/ukraine/flag-rounded.svg" width="28" height="28" alt="Stand with Ukraine" title="Stand with Ukraine"></a>
+</div>

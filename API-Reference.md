@@ -4,9 +4,7 @@ The C# surface you use to extend Unity MCP. Attributes come from the [MCP Plugin
 
 ## Architecture
 
-```text
-AI agent ──MCP (stdio / streamableHttp)──▶ GameDev-MCP-Server ──SignalR──▶ Unity plugin ──main thread──▶ Unity API
-```
+<img src="images/architecture.svg" alt="AI agent, MCP server (GameDev-MCP-Server), Unity plugin, Unity API" width="100%">
 
 | Class | Role |
 | --- | --- |

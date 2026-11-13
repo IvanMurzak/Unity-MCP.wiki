@@ -33,18 +33,18 @@ unity-mcp-cli configure ./MyGame --disable-all-prompts
 
 Environment variables and command-line arguments override the saved file **in memory only**; they are never written back.
 
-| Environment variable | Command-line arg | Values | Effect |
-| --- | --- | --- | --- |
-| `UNITY_MCP_CLOUD_URL` | `-url` | URL | Server URL (`UNITY_MCP_HOST` is a legacy alias) |
-| `UNITY_MCP_CONNECTION_MODE` | `-UNITY_MCP_CONNECTION_MODE` | `Cloud` / `Custom` | Force the mode (a loopback URL implies `Custom`) |
-| `UNITY_MCP_KEEP_CONNECTED` | `-UNITY_MCP_KEEP_CONNECTED` | `true` / `false` | Keep the connection active |
-| `UNITY_MCP_AUTH_OPTION` | `-auth` | `none` / `oauth` / `token` | Authentication mode |
-| `UNITY_MCP_TOKEN` | `-token` | string | Token for `token` mode |
-| `UNITY_MCP_TRANSPORT` | `-UNITY_MCP_TRANSPORT` | `stdio` / `streamableHttp` | Client transport the plugin configures |
-| `UNITY_MCP_START_SERVER` | `-UNITY_MCP_START_SERVER` | `true` / `false` | Keep a local server process running |
-| `UNITY_MCP_TOOLS` | `-UNITY_MCP_TOOLS` | comma-separated ids | Show only these tools |
+| Variable | Values | Effect |
+| --- | --- | --- |
+| `UNITY_MCP_CLOUD_URL` | URL | Server URL (`UNITY_MCP_HOST` is a legacy alias) |
+| `UNITY_MCP_CONNECTION_MODE` | `Cloud` / `Custom` | Force the mode (a loopback URL implies `Custom`) |
+| `UNITY_MCP_KEEP_CONNECTED` | `true` / `false` | Keep the connection active |
+| `UNITY_MCP_AUTH_OPTION` | `none` / `oauth` / `token` | Authentication mode |
+| `UNITY_MCP_TOKEN` | string | Token for `token` mode |
+| `UNITY_MCP_TRANSPORT` | `stdio` / `streamableHttp` | Client transport the plugin configures |
+| `UNITY_MCP_START_SERVER` | `true` / `false` | Keep a local server process running |
+| `UNITY_MCP_TOOLS` | comma-separated ids | Show only these tools |
 
-Command-line args win over environment variables. Example, a batch-mode Editor against a local server:
+Each also works as an Editor command-line arg, `-UNITY_MCP_…=<value>` (short aliases: `-url`, `-auth`, `-token`); args win over environment variables. Example, a batch-mode Editor against a local server:
 
 ```bash
 Unity -batchmode -nographics -projectPath ./MyGame \

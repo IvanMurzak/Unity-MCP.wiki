@@ -66,9 +66,9 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 public static class Prompt_Team
 {
     [AiPrompt(Name = "add-event-system", Role = Role.User)]
-    [Description("Implement a UnityEvent-based communication system between GameObjects.")]
+    [Description("Add a UnityEvent-based event system.")]
     public static string AddEventSystem()
-        => "Create an event system using UnityEvents or C# events for decoupled communication between systems.";
+        => "Create an event system with UnityEvents for decoupled communication.";
 }
 ```
 

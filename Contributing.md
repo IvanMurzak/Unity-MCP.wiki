@@ -10,7 +10,7 @@ Bug reports, fixes, new tools, extensions and docs are welcome. The full contrib
 | `cli/` | `unity-mcp-cli` (TypeScript, npm) |
 | `extensions/` | Optional tool packs (Animation, Cinemachine, …), each with its own version |
 | `Installer/` | Unity project that builds the installer `.unitypackage` |
-| `Unity-Tests/<version>/` | Test projects per Unity version |
+| `Unity-Tests/` | Test projects, one per Unity version |
 | `commands/` | Python utility scripts (version bump, test runs, release notes) |
 
 The MCP server is a separate repository: [GameDev-MCP-Server](https://github.com/IvanMurzak/GameDev-MCP-Server).

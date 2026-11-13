@@ -28,8 +28,8 @@ unity-mcp-cli install-plugin ./MyGame --plugin-version <version>
 The CLI can also set up the rest of the machine:
 
 ```bash
-unity-mcp-cli install-unity                  # latest stable Editor via Unity Hub (Hub is installed if missing)
-unity-mcp-cli install-unity --path ./MyGame  # the Editor version that project needs
+unity-mcp-cli install-unity                  # latest stable Editor (installs Unity Hub if needed)
+unity-mcp-cli install-unity --path ./MyGame  # the version this project needs
 unity-mcp-cli create-project ./MyGame
 ```
 
