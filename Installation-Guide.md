@@ -1,103 +1,73 @@
 # Installation Guide
 
-Version **0.76.1** | Minimum Unity **2022.3**
+| Requirement | Value |
+| --- | --- |
+| Unity | 2022.3 or newer (CI tests 2022.3 and Unity 6 versions) |
+| Project path | No spaces anywhere in the path |
+| `unity-mcp-cli` (optional) | Node.js 22.14 or newer |
+| AI agent | Any MCP client: Claude Code, Codex, Cursor, GitHub Copilot, Gemini, … |
 
-Setting up AI Game Developer (Unity MCP) takes a few minutes. Install the plugin, pick your AI client, and click **Configure**.
+The package is `com.ivanmurzak.unity.mcp` on [OpenUPM](https://openupm.com/packages/com.ivanmurzak.unity.mcp/).
+Its dependencies resolve through the OpenUPM scoped registry, which every method below sets up for you.
 
-> [!IMPORTANT]
-> **Path Requirement**: Your Unity project path **must not contain spaces**.
-> - OK: `C:/Projects/MyGame`
-> - Bad: `C:/My Projects/My Game`
+## Option 1: Installer
 
----
+1. Download [AI-Game-Dev-Installer.unitypackage](https://github.com/IvanMurzak/Unity-MCP/releases/latest/download/AI-Game-Dev-Installer.unitypackage).
+2. Import it: double-click the file with the project open, or `Assets > Import Package > Custom Package`.
+3. Wait for the Package Manager to resolve, then open **Window > AI Game Dev**.
 
-## Step 1: Install the Unity Plugin
+## Option 2: `unity-mcp-cli`
 
-Choose one of the methods below.
+Edits `Packages/manifest.json` directly, so the Editor does not need to be open. It never downgrades an installed version.
 
-### Option A: Download Installer (Recommended)
+```bash
+npm install -g unity-mcp-cli            # or prefix any command with npx
+unity-mcp-cli install-plugin ./MyGame   # path defaults to the current folder
+unity-mcp-cli install-plugin ./MyGame --plugin-version <version>
+```
 
-1. Download the latest **[AI-Game-Dev-Installer.unitypackage](https://github.com/IvanMurzak/Unity-MCP/releases/latest/download/AI-Game-Dev-Installer.unitypackage)**.
-2. Open your Unity project (2022.3 or newer).
-3. Double-click the downloaded file, or use `Assets > Import Package > Custom Package`.
-4. Click **Import**.
+The CLI can also set up the rest of the machine:
 
-### Option B: OpenUPM CLI
+```bash
+unity-mcp-cli install-unity                  # latest stable Editor via Unity Hub (Hub is installed if missing)
+unity-mcp-cli install-unity --path ./MyGame  # the Editor version that project needs
+unity-mcp-cli create-project ./MyGame
+```
 
-If you have the [OpenUPM CLI](https://github.com/openupm/openupm-cli#installation) installed, run this in your project folder:
+Teams can hand out access with an enrollment code: `unity-mcp-cli install-plugin --enroll <code>`
+(or `--enroll-stdin` to keep it out of shell history).
+
+## Option 3: OpenUPM CLI
 
 ```bash
 openupm add com.ivanmurzak.unity.mcp
 ```
 
-### Option C: Git URL (Package Manager)
+## Extensions
 
-1. Open Unity Package Manager (`Window > Package Manager`).
-2. Click `+` then **Add package from git URL...**
-3. Enter:
+Optional tool packs: Animation, Cinemachine, InputSystem, Navigation, ParticleSystem, ProBuilder, Splines, Terrain,
+Tilemap, Timeline. Install them from the **Extensions** section of the AI Game Dev window, or:
 
+```bash
+unity-mcp-cli install-extension --list
+unity-mcp-cli install-extension Tilemap ./MyGame
 ```
-https://github.com/IvanMurzak/Unity-MCP.git?path=/Unity-MCP-Plugin/Assets/root
+
+Each extension has a README under
+[extensions/](https://github.com/IvanMurzak/Unity-MCP/tree/main/extensions) in the repository.
+
+## Update and remove
+
+```bash
+unity-mcp-cli update ./MyGame          # plugin + extensions, then the CLI itself
+unity-mcp-cli update --check ./MyGame  # report only; exit code 2 when something is outdated
+unity-mcp-cli remove-plugin ./MyGame
 ```
 
----
+The plugin shows an update popup when a newer version is on OpenUPM. To turn it off for the whole team, enable
+*Disable update notifications for the entire team* in **Edit > Project Settings > AI Game Developer** and commit
+`ProjectSettings/AI-Game-Developer-UpdateSettings.asset`.
 
-## Step 2: Pick an AI Client
+## Next
 
-You need one MCP-compatible AI client. Choose whichever you prefer:
-
-| Client | Notes |
-| :--- | :--- |
-| [Claude Code](https://github.com/anthropics/claude-code) | Highly recommended CLI agent |
-| [Claude Desktop](https://claude.ai/download) | Native MCP support with latest Claude models |
-| [Cursor](https://www.cursor.com/) | AI-native IDE with MCP integration |
-| [GitHub Copilot (VS Code)](https://code.visualstudio.com/docs/copilot/overview) | Via the Copilot MCP extension |
-| [Antigravity](https://antigravity.google/) | Google's AI agent |
-| [Windsurf](https://windsurf.com) | AI-native IDE |
-| Any other MCP client | The protocol is universal |
-
----
-
-## Step 3: Configure
-
-1. Open your Unity project.
-2. Go to **Window / AI Game Developer**.
-3. Find your AI client in the list and click **Configure**.
-
-That is it. The plugin handles everything else automatically:
-
-- The MCP server binary is **auto-downloaded** to `Library/mcp-server/{platform}/` on first load.
-- The server is **auto-started** when Unity opens (via `[InitializeOnLoad]`).
-- The connection port is **deterministic** -- it is derived from a SHA256 hash of your project path, mapped to the range 20000--29999. You do not need to choose or remember a port number.
-
-There is no manual server setup required.
-
-> If your AI client is not listed, use the raw JSON shown in the editor window to configure it manually. See the [Configuration](Configuration) page for details.
-
----
-
-## What Gets Installed
-
-The plugin (`com.ivanmurzak.unity.mcp`) brings the following dependencies automatically:
-
-| Dependency | Version |
-| :--- | :--- |
-| `com.unity.test-framework` | 1.1.33 |
-| `com.unity.modules.uielements` | 1.0.0 |
-| `extensions.unity.playerprefsex` | 2.1.5 |
-| `org.nuget.microsoft.aspnetcore.signalr.client` | 10.0.3 |
-| `org.nuget.microsoft.aspnetcore.signalr.protocols.json` | 10.0.3 |
-| `org.nuget.microsoft.codeanalysis.csharp` (Roslyn) | 4.14.0 |
-| `org.nuget.r3` | 1.3.0 |
-| `org.nuget.system.text.json` | 10.0.3 |
-
-All NuGet-scoped packages are resolved through the OpenUPM registry (`package.openupm.com`).
-
----
-
-## Troubleshooting
-
-- **"Server not starting"** -- The binary is downloaded asynchronously on first load. Check the Unity console for download progress. Ensure your machine has internet access.
-- **AI client says "no tools"** -- Restart the AI client *after* Unity is open and the plugin is connected.
-- **Port conflict** -- The deterministic port (20000--29999) is unlikely to conflict, but if it does, you can override it in the AI Game Developer window.
-- **Spaces in project path** -- Move your project to a path without spaces.
+[Getting Started](Getting-Started) to connect your AI agent, or [Configuration](Configuration).

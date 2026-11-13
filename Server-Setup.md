@@ -1,132 +1,81 @@
 # Server Setup
 
-For most users, **no manual server setup is required**. The Unity plugin automatically downloads, installs, and manages the MCP server binary. This page documents how that process works and covers manual/advanced deployment options.
+The MCP server is not part of this repository. Unity MCP uses the shared
+**[GameDev-MCP-Server](https://github.com/IvanMurzak/GameDev-MCP-Server)** (binary `gamedev-mcp-server`, Docker image
+`aigamedeveloper/mcp-server`), the same engine-agnostic server that Unreal-MCP and Godot-MCP use. It speaks MCP to the
+AI agent (`stdio` or `streamableHttp`) and SignalR to the Unity plugin.
 
-## Automatic Server Management
+**You usually need none of this page:** in Cloud mode the plugin connects to `https://ai-game.dev/mcp`, and in Custom
+mode with a local URL the plugin runs the server for you.
 
-The plugin's `McpServerManager` (marked with `[InitializeOnLoad]`) handles the entire server lifecycle automatically when Unity Editor loads:
+## Automatic (local, Custom mode)
 
-1. **Download**: On first launch (or after a version update), the server binary is downloaded from [GitHub Releases](https://github.com/IvanMurzak/Unity-MCP/releases) as a platform-specific zip archive.
-2. **Install**: The archive is extracted to `Library/mcp-server/<platform>/` inside your Unity project (e.g., `Library/mcp-server/win-x64/unity-mcp-server.exe`). On macOS/Linux, executable permissions (0755) are set automatically.
-3. **Version tracking**: A `version` file is written alongside the binary. On subsequent launches, the manager compares this version to the plugin version and re-downloads only when they differ.
-4. **Auto-start**: After download completes, the server process is started automatically. The process ID is persisted in `EditorPrefs` to survive domain reloads.
-5. **Orphan cleanup**: On startup, the manager kills any orphaned server processes from previous sessions before starting a new one.
-6. **Editor quit**: When the Unity Editor quits, the server process is stopped and cleaned up.
-7. **CI detection**: In CI environments, server download and auto-start are both skipped.
+- The plugin downloads the server release pinned by its `ServerVersion` constant (independent of the plugin version)
+  into `Library/mcp-server/<rid>/` and starts it when the Editor loads.
+- The port is deterministic: a SHA256 hash of the project path mapped to 20000–29999. The CLI computes the same
+  port, so nothing has to be configured.
+- Server logs: `Tools/AI Game Developer/Server/Open Logs`. Re-download: `Download Binaries`.
 
-### Server Status Lifecycle
+## Binary
 
-The server process transitions through these states:
-
-`Stopped` -> `Starting` -> `Running` -> `Stopping` -> `Stopped`
-
-An additional `External` state indicates that an external server process (not managed by the plugin) was detected on the port.
-
-### Port Assignment
-
-The server port is **deterministic** -- it is computed from a SHA256 hash of your Unity project's directory path, mapped to the range **20000 -- 29999** (chosen to avoid Windows ephemeral/reserved ports). This means:
-
-- The same project always gets the same port.
-- Different projects get different ports, allowing multiple Unity instances to run simultaneously.
-- The port is not a fixed value like 8080.
-
-### Server Binary Location
-
-| Platform | Path |
-| :--- | :--- |
-| Windows (x64) | `Library/mcp-server/win-x64/unity-mcp-server.exe` |
-| Windows (x86) | `Library/mcp-server/win-x86/unity-mcp-server.exe` |
-| Windows (ARM64) | `Library/mcp-server/win-arm64/unity-mcp-server.exe` |
-| macOS (Intel) | `Library/mcp-server/osx-x64/unity-mcp-server` |
-| macOS (Apple Silicon) | `Library/mcp-server/osx-arm64/unity-mcp-server` |
-| Linux (x64) | `Library/mcp-server/linux-x64/unity-mcp-server` |
-| Linux (ARM64) | `Library/mcp-server/linux-arm64/unity-mcp-server` |
-
-The `Library/` folder is inside your Unity project directory and is excluded from version control by default.
-
-### Launch Arguments
-
-When the plugin starts the server, it passes these arguments:
-
-```
-port=<port> plugin-timeout=<timeout> client-transport=streamableHttp authorization=<authOption> [token=<token>]
-```
-
-The server is always launched with `client-transport=streamableHttp` regardless of the transport setting in the plugin UI. The client-facing transport (stdio vs. HTTP) is configured separately in each AI agent's MCP config file by the configurators.
-
-## Manual Server Deployment
-
-Manual setup is rarely needed but available for advanced scenarios (remote servers, cloud hosting, custom infrastructure).
-
-### Binary Deployment
-
-Download standalone binaries from the [Releases Page](https://github.com/IvanMurzak/Unity-MCP/releases).
+Download `gamedev-mcp-server-<rid>.zip` from the
+[GameDev-MCP-Server releases](https://github.com/IvanMurzak/GameDev-MCP-Server/releases)
+(`win-x64`, `win-x86`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`), unzip and run:
 
 ```bash
-# STDIO transport (typical for local AI clients)
-./unity-mcp-server --port=55000 --client-transport=stdio --plugin-timeout=10000
-
-# HTTP transport (streamableHttp, for remote or web-based clients)
-./unity-mcp-server --port=55000 --client-transport=streamableHttp --plugin-timeout=10000
+./gamedev-mcp-server --port 8080 --client-transport stdio            # the agent launches it
+./gamedev-mcp-server --port 8080 --client-transport streamableHttp   # agents connect over HTTP
 ```
 
-### CLI Arguments
-
-| Argument | Default | Description |
-| :--- | :--- | :--- |
-| `--port` | `8080` | Port for both client and Unity plugin connections. When used with the plugin, this must match the plugin's auto-generated port. |
-| `--client-transport` | `streamableHttp` | Transport for the MCP client side: `stdio` or `streamableHttp`. |
-| `--plugin-timeout` | `10000` | Timeout in milliseconds for plugin response. |
-| `--authorization` | `none` | Authorization mode: `none` or `required`. |
-| `--token` | *(none)* | Bearer token (only when authorization is `required`). |
-
-### NuGet Package
-
-The server is published as a NuGet package: [`com.IvanMurzak.Unity.MCP.Server`](https://www.nuget.org/packages/com.IvanMurzak.Unity.MCP.Server)
-
-```bash
-dotnet tool install -g com.IvanMurzak.Unity.MCP.Server
-```
-
-### Docker Deployment
-
-The official Docker image is available at [`ivanmurzakdev/unity-mcp-server`](https://hub.docker.com/r/ivanmurzakdev/unity-mcp-server).
-
-```bash
-# Start with HTTP transport on a specific port
-docker run -p 55000:55000 ivanmurzakdev/unity-mcp-server --port=55000 --client-transport=streamableHttp
-
-# Use as a stdio MCP server in a client config
-docker run -i --rm ivanmurzakdev/unity-mcp-server --port=55000 --client-transport=stdio
-```
-
-For Docker with stdio in an MCP client config:
+Agent config for stdio:
 
 ```json
 {
   "mcpServers": {
     "ai-game-developer": {
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "-p", "55000:55000", "ivanmurzakdev/unity-mcp-server", "--port=55000", "--client-transport=stdio"]
+      "command": "path/to/gamedev-mcp-server",
+      "args": ["--port=8080", "--client-transport=stdio"]
     }
   }
 }
 ```
 
-## Architecture
+`unity-mcp-cli install-plugin --with-server` downloads the matching binary for your machine as well.
 
-The MCP Server acts as a bridge between AI clients and the Unity plugin:
+## Docker
 
+The server binds to loopback by default, so a container needs `MCP_BIND=any` to be reachable through `-p`:
+
+```bash
+docker run -p 8080:8080 \
+  -e MCP_PLUGIN_CLIENT_TRANSPORT=streamableHttp -e MCP_PLUGIN_PORT=8080 -e MCP_BIND=any \
+  -e MCP_AUTH=token -e MCP_PLUGIN_TOKEN=<secret> \
+  aigamedeveloper/mcp-server
 ```
-MCP Client (Claude, Cursor, etc.)
-        |  stdio or streamableHttp
-  Unity-MCP-Server  (ASP.NET Core, .NET 9.0)
-        |  SignalR
-  Unity-MCP-Plugin  (Unity Editor)
-        |  Unity API (main thread)
-      Unity Engine
-```
 
-- **Client to Server**: Communication uses stdio (for local CLI clients) or streamableHttp (for HTTP-capable clients).
-- **Server to Plugin**: Communication uses SignalR over the auto-generated port.
-- The server can run on a remote machine (e.g., in Docker on a cloud VM). The Unity plugin connects to it via SignalR, and AI clients connect via HTTP -- enabling remote AI-driven Unity development.
+Agent config: `{ "mcpServers": { "ai-game-developer": { "url": "http://localhost:8080" } } }`.
+In Unity choose **Custom**, set the same URL, and set the authentication to `token` with the same secret
+(or start the Editor with `-UNITY_MCP_AUTH_OPTION=token -UNITY_MCP_TOKEN=<secret>`).
+
+## Main options
+
+Every option is an environment variable or a CLI argument (arguments win).
+
+| Environment variable | Argument | Meaning |
+| --- | --- | --- |
+| `MCP_PLUGIN_PORT` | `--port` | Port for both the agent (HTTP) and the plugin (default `8080`) |
+| `MCP_PLUGIN_CLIENT_TRANSPORT` | `--client-transport` | `stdio` or `streamableHttp` |
+| `MCP_AUTH` | `--auth` | `none`, `token` or `oauth` |
+| `MCP_PLUGIN_TOKEN` | `--token` | Shared secret for `token` mode |
+| `MCP_BIND` | `--bind` | `loopback` (default), `any`, or an IP |
+| `MCP_PLUGIN_TOOL_TIMEOUT` | `--tool-timeout` | How long one tool call may run, in ms |
+
+The full list (OAuth, Redis sessions, origins, logging) is in the
+[GameDev-MCP-Server README](https://github.com/IvanMurzak/GameDev-MCP-Server#configuration).
+
+## Development override
+
+`UNITY_MCP_SERVER_PATH=<absolute path to gamedev-mcp-server>` makes the Editor launch that binary instead of the
+pinned release, and it is also written into generated agent configs. It is meant for server development and CI.
+It can also be set in a `.env` file at the project root. Details:
+[docs/mcp-server.md](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/mcp-server.md).

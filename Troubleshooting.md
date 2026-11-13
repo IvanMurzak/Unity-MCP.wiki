@@ -1,142 +1,65 @@
-# Troubleshooting Guide
+# Troubleshooting
 
-This guide covers real issues you may encounter with Unity-MCP and how to resolve them.
+Start with one command; it shows whether Unity runs, whether the local server answers, and whether the configured
+(for example cloud) server is reachable:
 
-## Quick Checklist
-
-If Unity-MCP is not working at all:
-
-1. Check the Unity Console for error messages
-2. Verify the plugin is installed: open `Window > AI Game Developer`
-3. Check the connection status in the plugin window
-4. Restart Unity Editor
-
-## Connection Issues (Plugin to Server)
-
-Unity-MCP uses **SignalR** for communication between the plugin and the MCP server. The server binary is auto-downloaded and auto-started by the plugin.
-
-### Server Not Starting
-
-The plugin automatically downloads the server binary to `Library/mcp-server/{platform}/` (where platform is your OS + CPU architecture, e.g. `win-x64`, `osx-arm64`, `linux-x64`) and starts it on Unity Editor load.
-
-**Check for the server binary:**
-- Look in your Unity project at `Library/mcp-server/` for the platform-specific folder
-- If missing, the plugin may have failed to download it; check the Unity Console for download errors
-
-**Check the Unity Console** for error messages related to `McpServerManager`. Common issues:
-- Network failure during binary download
-- File permission issues preventing extraction
-- Antivirus software blocking the server executable
-
-**Project path contains spaces:** Unity-MCP validates the project path on startup. If your project path contains spaces, you will see a warning. Move your project to a path without spaces.
-
-### Port Conflicts
-
-Unity-MCP uses a **deterministic port** based on the SHA256 hash of your Unity project path, mapped to the range **20000-29999**. This means the same project always uses the same port, and different projects use different ports.
-
-If another process is using that port:
-- The plugin detects an external server on the port and enters `External` mode
-- Check what process is using the port:
-  ```bash
-  # Windows
-  netstat -ano | findstr :<port>
-
-  # macOS/Linux
-  lsof -i :<port>
-  ```
-- Close the conflicting process, or move your Unity project to a different directory (which changes the port)
-
-### SignalR Connection Failures
-
-If the plugin shows a disconnected state:
-- The server may have crashed; check `Library/mcp-server/` for log files
-- The plugin reconnects automatically on domain reload and play mode transitions
-- Try closing and reopening Unity
-
-## AI Client Not Connecting
-
-The AI client (Claude Desktop, Cursor, VS Code Copilot, etc.) connects to the MCP server via **stdio** or **streamableHttp** transport. The server bridges this connection to the Unity plugin via SignalR.
-
-### Verify Configuration
-
-1. Open `Window > AI Game Developer` in Unity
-2. Select your AI client's configurator tab
-3. Click the configure button to generate or update the AI client's config file
-4. Restart your AI client after configuration changes
-
-The plugin configuration is stored at:
-```
-UserSettings/AI-Game-Developer-Config.json
+```bash
+unity-mcp-cli status ./MyGame
 ```
 
-### Supported AI Clients
+Add `--verbose` to any CLI command for diagnostic output.
 
-Unity-MCP includes built-in configurators for 14 AI clients, plus a **Custom** option for any other MCP client:
+## The agent has no Unity tools
 
-| Client | Configurator |
-|--------|-------------|
-| Antigravity | AntigravityConfigurator |
-| Claude Code | ClaudeCodeConfigurator |
-| Claude Desktop | ClaudeDesktopConfigurator |
-| Cline | ClineConfigurator |
-| Codex | CodexConfigurator |
-| Cursor | CursorConfigurator |
-| Gemini | GeminiConfigurator |
-| GitHub Copilot CLI | GitHubCopilotCliConfigurator |
-| KiloCode | KiloCodeConfigurator |
-| OpenCode | OpenCodeConfigurator |
-| Rider | RiderConfigurator |
-| UnityAi | UnityAiConfigurator |
-| VS Code Copilot | VisualStudioCodeCopilotConfigurator |
-| VS Copilot | VisualStudioCopilotConfigurator |
-| Custom | CustomConfigurator |
+1. Unity is open and the AI Game Dev window shows the connection as connected.
+2. The agent was configured for this project (**Configure MCP** / **Auto-generate skills**, or
+   `unity-mcp-cli setup-mcp <agent> ./MyGame`).
+3. Restart the agent after configuring it; many clients read MCP config only at start.
+4. The tool may be hidden: check with `unity-mcp-cli configure ./MyGame --list`.
 
-### AI Client Cannot See Unity Tools
+## Cloud mode does not connect
 
-If your AI client reports no Unity tools are available:
+- Sign in: `unity-mcp-cli login` (use `--force` to sign in again).
+- `status` exits with `7` when the server is unreachable.
 
-1. Verify the MCP server is running (check the status in `Window > AI Game Developer`)
-2. Ensure the AI client config file points to the correct server binary path
-3. Restart the AI client completely (not just reload)
-4. Check that the server binary exists at `Library/mcp-server/{platform}/`
+## Local server does not start (Custom mode)
 
-## Unity Version Compatibility
+- The binary downloads to `Library/mcp-server/<rid>/` on first use; check the Unity Console for download errors, or
+  run `Tools/AI Game Developer/Server/Download Binaries`.
+- Read the server logs: `Tools/AI Game Developer/Server/Open Logs`.
+- `host` in the config file is used only in Custom mode; switch the mode in the window.
+- The port comes from the project path (20000–29999). If something else uses it, set another URL in the window.
 
-Unity-MCP requires **Unity 2022.3** or newer. If you are on an older version, the plugin will not compile. Update your Unity installation via Unity Hub.
+## Calls hang or time out
 
-## Main Thread Errors
+- **A modal dialog** (save prompt, "Enter Safe Mode?") blocks the main thread. List and answer it:
+  `unity-mcp-cli dialog ./MyGame` and `unity-mcp-cli dialog ./MyGame --press "Don't Save"`.
+- **Compilation or domain reload** briefly disconnects the plugin; it reconnects on its own. CLI exit code `17`
+  (`BUSY`) means retry later.
+- **Long operations** (builds, big imports): raise the tool timeout in the window, or the server's
+  `--tool-timeout` / `MCP_PLUGIN_TOOL_TIMEOUT`.
 
-All Unity API calls must run on the main thread. The plugin handles this internally via `MainThread.Instance.Run()` and `MainThread.Instance.RunAsync()`. If you see errors about accessing Unity API from a background thread, this indicates a bug in a custom tool implementation. Wrap all Unity API calls in `MainThread.Instance.Run(() => { ... })`.
+## Old tool names fail
 
-## Tool Execution Errors
+Tutorials for versions before 1.0.0 use IDs like `gameobject-create` or `console-get-logs`. They were replaced by RQL:
+see [AI Tools Reference](AI-Tools-Reference#tools-removed-in-100).
 
-Tools return strings prefixed with `[Success]` or `[Error]` for structured feedback to the AI client.
+## Compile errors in the project
 
-Common tool errors:
-- **GameObject not found**: The referenced GameObject does not exist in the current scene. Verify the name or path.
-- **Asset not found**: The asset path is incorrect. Asset paths must be relative to the project root (e.g., `Assets/Materials/MyMaterial.mat`).
-- **Component not found**: The component type name may be incorrect. Use the exact C# class name (e.g., `Rigidbody`, `MeshRenderer`, `BoxCollider`).
-- **Scene not loaded**: The target scene is not currently open. Use `scene-open` to load it first.
+Tools need a project that compiles. See the errors with `unity-mcp-cli compile ./MyGame`. If the plugin itself is
+broken, `unity-mcp-cli test` still runs tests through Unity's `-runTests` without it.
 
-## Domain Reload and Play Mode
+## Project path with spaces
 
-Unity-MCP disconnects before a domain reload and reconnects afterward. When entering or exiting Play mode, a delayed reconnection is triggered. Brief disconnections during these transitions are normal.
+Not supported. Move the project to a path without spaces.
 
-## Complete Reset
+## Reset
 
-If nothing else works:
+1. `Tools/AI Game Developer/Reset Config` (or close Unity and delete `UserSettings/AI-Game-Developer-Config.json`).
+2. `Tools/AI Game Developer/Server/Delete Binaries`, then reopen the project.
+3. Reconfigure the agent.
 
-1. Close Unity Editor
-2. Delete `Library/mcp-server/` in your project directory
-3. Reopen Unity -- the plugin will re-download the server binary
-4. Open `Window > AI Game Developer` and reconfigure your AI client
-5. Restart your AI client
+## Still stuck
 
-## Getting Help
-
-Before filing an issue:
-1. Note your Unity version, OS, and Unity-MCP version (current: 0.76.1)
-2. Copy the full error from the Unity Console
-3. Check [existing issues](https://github.com/IvanMurzak/Unity-MCP/issues) on GitHub
-
-File a bug report at [GitHub Issues](https://github.com/IvanMurzak/Unity-MCP/issues) with the above information and steps to reproduce.
+Ask on [Discord](https://discord.gg/cfbdMZX99G) or open a [GitHub issue](https://github.com/IvanMurzak/Unity-MCP/issues)
+with the Unity version, plugin version, OS, the `unity-mcp-cli status --verbose` output and the Unity Console errors.
