@@ -7,8 +7,7 @@
 | `unity-mcp-cli` (optional) | Node.js 22.14 or newer |
 | AI agent | Any MCP client: Claude Code, Codex, Cursor, GitHub Copilot, Gemini, … |
 
-The package is `com.ivanmurzak.unity.mcp` on [OpenUPM](https://openupm.com/packages/com.ivanmurzak.unity.mcp/).
-Its dependencies resolve through the OpenUPM scoped registry, which every method below sets up for you.
+The package is `com.ivanmurzak.unity.mcp` on [OpenUPM](https://openupm.com/packages/com.ivanmurzak.unity.mcp/). Its dependencies resolve through the OpenUPM scoped registry, which every method below sets up for you.
 
 ## Option 1: Installer
 
@@ -34,8 +33,7 @@ unity-mcp-cli install-unity --path ./MyGame  # the Editor version that project n
 unity-mcp-cli create-project ./MyGame
 ```
 
-Teams can hand out access with an enrollment code: `unity-mcp-cli install-plugin --enroll <code>`
-(or `--enroll-stdin` to keep it out of shell history).
+Teams can hand out access with an enrollment code: `unity-mcp-cli install-plugin --enroll <code>` (or `--enroll-stdin` to keep it out of shell history).
 
 ## Option 3: OpenUPM CLI
 
@@ -45,16 +43,14 @@ openupm add com.ivanmurzak.unity.mcp
 
 ## Extensions
 
-Optional tool packs: Animation, Cinemachine, InputSystem, Navigation, ParticleSystem, ProBuilder, Splines, Terrain,
-Tilemap, Timeline. Install them from the **Extensions** section of the AI Game Dev window, or:
+Optional tool packs: Animation, Cinemachine, InputSystem, Navigation, ParticleSystem, ProBuilder, Splines, Terrain, Tilemap, Timeline. Install them from the **Extensions** section of the AI Game Dev window, or:
 
 ```bash
 unity-mcp-cli install-extension --list
 unity-mcp-cli install-extension Tilemap ./MyGame
 ```
 
-Each extension has a README under
-[extensions/](https://github.com/IvanMurzak/Unity-MCP/tree/main/extensions) in the repository.
+Each extension has a README under [extensions/](https://github.com/IvanMurzak/Unity-MCP/tree/main/extensions) in the repository.
 
 ## Update and remove
 
@@ -64,9 +60,7 @@ unity-mcp-cli update --check ./MyGame  # report only; exit code 2 when something
 unity-mcp-cli remove-plugin ./MyGame
 ```
 
-The plugin shows an update popup when a newer version is on OpenUPM. To turn it off for the whole team, enable
-*Disable update notifications for the entire team* in **Edit > Project Settings > AI Game Developer** and commit
-`ProjectSettings/AI-Game-Developer-UpdateSettings.asset`.
+The plugin shows an update popup when a newer version is on OpenUPM. To turn it off for the whole team, enable *Disable update notifications for the entire team* in **Edit > Project Settings > AI Game Developer** and commit `ProjectSettings/AI-Game-Developer-UpdateSettings.asset`.
 
 ## Next
 

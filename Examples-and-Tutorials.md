@@ -1,8 +1,6 @@
 # Examples and Tutorials
 
-You talk to your agent in plain language; it chooses the tools. The RQL lines below show what happens underneath
-and also work directly from a terminal with `unity-mcp-cli rql '<query>'` (a query ending in `set` or `call` goes to
-`rql-mutate`, anything else to `rql-query`). When unsure, ask the agent, or run `rql-schema`.
+You talk to your agent in plain language; it chooses the tools. The RQL lines below show what happens underneath and also work directly from a terminal with `unity-mcp-cli rql '<query>'` (a query ending in `set` or `call` goes to `rql-mutate`, anything else to `rql-query`). When unsure, ask the agent, or run `rql-schema`.
 
 ## Build a scene
 
@@ -57,8 +55,7 @@ editor | call ClearConsole()
 
 > Run all EditMode tests and fix what fails.
 
-The agent uses `tests-run`. In CI, `unity-mcp-cli test` runs Unity's own `-runTests` in a batch-mode Editor (no
-plugin needed):
+The agent uses `tests-run`. In CI, `unity-mcp-cli test` runs Unity's own `-runTests` in a batch-mode Editor (no plugin needed):
 
 ```bash
 unity-mcp-cli test ./MyGame --junit-output junit.xml
@@ -68,16 +65,13 @@ unity-mcp-cli test ./MyGame --junit-output junit.xml
 
 > Show me the Player from the front.
 
-`screenshot-isolated` renders one object from a chosen angle. `screenshot-scene-view`, `screenshot-game-view` and
-`screenshot-camera` are hidden by default; show them in the window or with
-`unity-mcp-cli configure ./MyGame --enable-tools screenshot-game-view`.
+`screenshot-isolated` renders one object from a chosen angle. `screenshot-scene-view`, `screenshot-game-view` and `screenshot-camera` are hidden by default; show them in the window or with `unity-mcp-cli configure ./MyGame --enable-tools screenshot-game-view`.
 
 ## Packages and lighting
 
 > Install Cinemachine. Bake the lighting of this scene.
 
-`package-search` and `package-add` handle packages; the `lighting` RQL source has `Bake`, `CancelBake` and
-`ClearBakedData`.
+`package-search` and `package-add` handle packages; the `lighting` RQL source has `Bake`, `CancelBake` and `ClearBakedData`.
 
 ## Automate a whole setup
 
@@ -91,9 +85,7 @@ unity-mcp-cli run-tool tests-run ./MyAIGame --input '{"testMode":"EditMode"}'
 unity-mcp-cli close ./MyAIGame
 ```
 
-`run-tool`, `exec`, `test`, `compile`, `status` and `wait-for-ready` accept `--format json` (one result envelope); all
-commands return documented
-[exit codes](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md#exit-codes-and-machine-readable-output).
+`run-tool`, `exec`, `test`, `compile`, `status` and `wait-for-ready` accept `--format json` (one result envelope); all commands return documented [exit codes](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md#exit-codes-and-machine-readable-output).
 
 ## Tips
 

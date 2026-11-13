@@ -1,8 +1,6 @@
 # Contributing
 
-Bug reports, fixes, new tools, extensions and docs are welcome. The full contributor guide (architecture, code style,
-tests, CI) is [docs/dev/Development.md](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/dev/Development.md);
-this page is the short version.
+Bug reports, fixes, new tools, extensions and docs are welcome. The full contributor guide (architecture, code style, tests, CI) is [docs/dev/Development.md](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/dev/Development.md); this page is the short version.
 
 ## Repository layout
 
@@ -19,8 +17,7 @@ The MCP server is a separate repository: [GameDev-MCP-Server](https://github.com
 
 ## Set up
 
-You need Unity 2022.3+ (a Personal license is enough) and Python 3.9+; Node.js for the CLI; the .NET SDK only for
-server work.
+You need Unity 2022.3+ (a Personal license is enough) and Python 3.9+; Node.js for the CLI; the .NET SDK only for server work.
 
 ```bash
 git clone https://github.com/IvanMurzak/Unity-MCP.git
@@ -37,8 +34,7 @@ Open `Unity-MCP-Plugin/` in Unity Hub. The plugin downloads its pinned server bi
 python commands/run_unity_tests.py --unity-path "<Unity editor executable>" --test-mode editmode
 ```
 
-CI runs EditMode, PlayMode and Standalone tests on several Unity versions, on Windows and Ubuntu, for every pull
-request.
+CI runs EditMode, PlayMode and Standalone tests on several Unity versions, on Windows and Ubuntu, for every pull request.
 
 ## Code style
 

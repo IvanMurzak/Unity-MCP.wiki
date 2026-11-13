@@ -1,40 +1,31 @@
 # AI Tools Reference
 
-Since **1.0.0** the plugin exposes a small set of tools. Most Editor work goes through **RQL**, a query language over
-the Editor's data. The one-tool-per-action tools of earlier versions (`gameobject-create`, `scene-save`,
-`console-get-logs`, …) were replaced by RQL in [#1017](https://github.com/IvanMurzak/Unity-MCP/pull/1017); the
-[table at the end](#tools-removed-in-100) maps them.
+Since **1.0.0** the plugin exposes a small set of tools. Most Editor work goes through **RQL**, a query language over the Editor's data. The one-tool-per-action tools of earlier versions (`gameobject-create`, `scene-save`, `console-get-logs`, …) were replaced by RQL in [#1017](https://github.com/IvanMurzak/Unity-MCP/pull/1017); the [table at the end](#tools-removed-in-100) maps them.
 
 <img src="images/rql-loop.svg" alt="The agent discovers with rql-schema, reads with rql-query, changes with rql-mutate, then verifies with screenshots or tests" width="100%">
 
-**Shown** tools are listed to the agent after installation. **Hidden** tools are installed and run when called by
-name; show them with `tool-set-visibility`, in the AI Game Dev window, or with
-`unity-mcp-cli configure <path> --enable-tools <ids>`. List everything with `unity-tool-list` or `unity-mcp-cli tools`.
+**Shown** tools are listed to the agent after installation. **Hidden** tools are installed and run when called by name; show them with `tool-set-visibility`, in the AI Game Dev window, or with `unity-mcp-cli configure <path> --enable-tools <ids>`. List everything with `unity-tool-list` or `unity-mcp-cli tools`.
 
 ## RQL
 
-| ID | Default | What it does |
-| --- | --- | --- |
-| `rql-query` | shown | Read Editor data, e.g. `roots \| recurse children \| select name active` |
-| `rql-mutate` | shown | Change data or call Editor operations, e.g. `editor \| call CreateGameObject({name: "Ground", primitive: "Plane"})` |
-| `rql-schema` | shown | Describe sources, types, members and calls; `rql-schema "guide:<topic>"` prints a guide |
+All three are shown by default.
 
-**Sources:** `scenes`, `roots`, `objects` (every GameObject in the loaded scenes), `selection`, `prefab` (open in
-prefab mode), `editor` (create GameObjects, materials, folders and scenes; open and save scenes and prefabs; copy,
-move and delete assets; execute menu items), `settings`, `console`, `shaders`, `componentTypes`, `tests`,
-`testResults`, `profiler`, `lighting`, `assetStore`. Assets by path: `unity.asset("Assets/…")`.
+- `rql-query` reads Editor data, e.g. `roots | recurse children | select name active`
+- `rql-mutate` changes data or calls Editor operations, e.g. `editor | call CreateGameObject({name: "Ground", primitive: "Plane"})`
+- `rql-schema` describes sources, types, members and calls; `rql-schema "guide:<topic>"` prints a guide
+
+**Sources:** `scenes`, `roots`, `objects` (every GameObject in the loaded scenes), `selection`, `prefab` (open in prefab mode), `editor` (create GameObjects, materials, folders and scenes; open and save scenes and prefabs; copy, move and delete assets; execute menu items), `settings`, `console`, `shaders`, `componentTypes`, `tests`, `testResults`, `profiler`, `lighting`, `assetStore`. Assets by path: `unity.asset("Assets/…")`.
 
 ## Screenshots
 
 | ID | Default | What it does |
 | --- | --- | --- |
-| `screenshot-isolated` | shown | Render one GameObject in isolation from a chosen angle (optional 2x2 composite) |
+| `screenshot-isolated` | shown | Render one GameObject alone from a chosen angle |
 | `screenshot-scene-view` | hidden | Capture the Scene View |
 | `screenshot-game-view` | hidden | Capture the Game View |
 | `screenshot-camera` | hidden | Capture a camera's view |
 
-All four take an optional `savePath` to also write the PNG inside the project (never over an existing file; under
-`Assets/` it is imported as an asset).
+All four take an optional `savePath` to also write the PNG inside the project (never over an existing file; under `Assets/` it is imported as an asset).
 
 ## Scripting and tests
 
@@ -69,20 +60,14 @@ All four take an optional `savePath` to also write the PNG inside the project (n
 
 No separate tools: use `rql-query` / `rql-mutate` on the sources.
 
-- `profiler`: memory, rendering, script and frame snapshots; calls `Start`, `Stop`, `ClearFrames`, `EnableModule`,
-  `Save`, `Load`.
-- `lighting`: environment (ambient, fog, skybox, sun, reflections), Lighting Settings and baking; calls
-  `CreateSettings`, `UseSettings`, `Bake`, `CancelBake`, `ClearBakedData`, `BakeReflectionProbes`.
-  `LightProbeGroup` has `PlaceGrid(size, spacing)`, `ReflectionProbe` has `Bake()`.
+- `profiler`: memory, rendering, script and frame snapshots; calls `Start`, `Stop`, `ClearFrames`, `EnableModule`, `Save`, `Load`.
+- `lighting`: environment (ambient, fog, skybox, sun, reflections), Lighting Settings and baking; calls `CreateSettings`, `UseSettings`, `Bake`, `CancelBake`, `ClearBakedData`, `BakeReflectionProbes`. `LightProbeGroup` has `PlaceGrid(size, spacing)`, `ReflectionProbe` has `Bake()`.
 
 ## Prompts, resources, extensions
 
-- **Prompts:** 46 built-in prompts in six groups (scene, GameObject and components, assets, scripting, debugging and
-  testing, animation and timeline). All are hidden by default; show them with
-  `unity-mcp-cli configure <path> --enable-all-prompts` or in the window.
+- **Prompts:** 46 built-in prompts in six groups (scene, GameObject and components, assets, scripting, debugging and testing, animation and timeline). All are hidden by default; show them with `unity-mcp-cli configure <path> --enable-all-prompts` or in the window.
 - **Resources:** none built in; you can [add your own](Custom-Tools-Development#resources).
-- **Extensions** add more tools (Animation, Cinemachine, ProBuilder, Terrain, Tilemap, …): see
-  [Installation Guide](Installation-Guide#extensions).
+- **Extensions** add more tools (Animation, Cinemachine, ProBuilder, Terrain, Tilemap, …): see [Installation Guide](Installation-Guide#extensions).
 
 ## Tools removed in 1.0.0
 
@@ -103,5 +88,4 @@ No separate tools: use `rql-query` / `rql-mutate` on the sources.
 | `editor-application-get-state`, `-set-state` | `editor \| select isPlaying isPaused isCompiling`; `editor \| set isPlaying = true` |
 | `editor-selection-get`, `-set` | `selection`; `editor \| set selection = [ref(…)]` |
 
-Exact signatures: `rql-schema`. Full list:
-[docs/default-mcp-tools.md](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/default-mcp-tools.md).
+Exact signatures: `rql-schema`. Full list: [docs/default-mcp-tools.md](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/default-mcp-tools.md).

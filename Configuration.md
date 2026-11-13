@@ -1,8 +1,6 @@
 # Configuration
 
-Everything is set in **Window > AI Game Dev** and saved per user in
-`UserSettings/AI-Game-Developer-Config.json` (created automatically; `UserSettings/` is normally not committed).
-`unity-mcp-cli configure` edits the same file from a terminal.
+Everything is set in **Window > AI Game Dev** and saved per user in `UserSettings/AI-Game-Developer-Config.json` (created automatically; `UserSettings/` is normally not committed). `unity-mcp-cli configure` edits the same file from a terminal.
 
 ## Connection mode
 
@@ -11,16 +9,13 @@ Everything is set in **Window > AI Game Dev** and saved per user in
 | **Cloud** (default) | The plugin connects to `https://ai-game.dev/mcp` with the credential from `unity-mcp-cli login`. It never starts a local server. | Most users; the agent config points at the cloud endpoint. |
 | **Custom** | The plugin uses the URL you set (`host` in the file). With a local URL it can download and start the [local server](Server-Setup) itself. | Offline work, self-hosted or Docker servers, CI. |
 
-`setup-mcp` writes a per-project **pinned** endpoint (`https://ai-game.dev/mcp/p/<pin>`) by default, so an agent
-started in one project folder talks only to that project's Editor. Pass `--no-pin` for the shared endpoint.
+`setup-mcp` writes a per-project **pinned** endpoint (`https://ai-game.dev/mcp/p/<pin>`) by default, so an agent started in one project folder talks only to that project's Editor. Pass `--no-pin` for the shared endpoint.
 
-> Editing `host` in the file does not switch the mode. Select **Custom** in the window, or set
-> `"connectionMode": "Custom"` while Unity is closed.
+> Editing `host` in the file does not switch the mode. Select **Custom** in the window, or set `"connectionMode": "Custom"` while Unity is closed.
 
 ## Which tools the agent sees
 
-A tool can be **shown** (listed to the agent) or **hidden** (installed, not listed, still runs when called by name).
-The defaults are listed in [AI Tools Reference](AI-Tools-Reference). Change them:
+A tool can be **shown** (listed to the agent) or **hidden** (installed, not listed, still runs when called by name). The defaults are listed in [AI Tools Reference](AI-Tools-Reference). Change them:
 
 - in the AI Game Dev window, per tool;
 - by the agent, with the `tool-set-visibility` tool;
@@ -36,8 +31,7 @@ unity-mcp-cli configure ./MyGame --disable-all-prompts
 
 ## Overrides for CI and scripts
 
-Environment variables and command-line arguments override the saved file **in memory only**; they are never
-written back.
+Environment variables and command-line arguments override the saved file **in memory only**; they are never written back.
 
 | Environment variable | Command-line arg | Values | Effect |
 | --- | --- | --- | --- |
@@ -58,20 +52,17 @@ Unity -batchmode -nographics -projectPath ./MyGame \
   -UNITY_MCP_KEEP_CONNECTED=true
 ```
 
-`unity-mcp-cli open` sets the same variables from flags (`--url`, `--keep-connected`, `--auth`, `--token`,
-`--tools`, `--transport`, `--start-server`) and can start a windowless Editor with `--headless`.
+`unity-mcp-cli open` sets the same variables from flags (`--url`, `--keep-connected`, `--auth`, `--token`, `--tools`, `--transport`, `--start-server`) and can start a windowless Editor with `--headless`.
 
 ## Manual agent config
 
-If automatic setup does not fit, copy the JSON shown in the AI Game Dev window into your agent's MCP config. For a
-local server over stdio the command is the server binary the plugin downloaded:
+If automatic setup does not fit, copy the JSON shown in the AI Game Dev window into your agent's MCP config. For a local server over stdio the command is the server binary the plugin downloaded:
 
 ```text
 "<project>/Library/mcp-server/<rid>/gamedev-mcp-server[.exe]" port=<port> client-transport=stdio
 ```
 
-`<rid>` is one of `win-x64`, `win-x86`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, and
-`<port>` is shown in the window. For example, Claude Code: `claude mcp add ai-game-developer <command>`.
+`<rid>` is one of `win-x64`, `win-x86`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, and `<port>` is shown in the window. For example, Claude Code: `claude mcp add ai-game-developer <command>`.
 
 ## Menu items
 

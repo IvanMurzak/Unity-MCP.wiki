@@ -2,6 +2,8 @@
 
 Three steps: install the plugin, connect your AI agent, ask for something.
 
+<img src="images/cli-terminal.svg" alt="Terminal: npm install -g unity-mcp-cli, install-plugin, login, open, wait-for-ready, setup-skills" width="100%">
+
 > [!IMPORTANT]
 > The Unity project path must not contain spaces: `C:/Projects/MyGame` works, `C:/My Projects/MyGame` does not.
 
@@ -9,12 +11,8 @@ Three steps: install the plugin, connect your AI agent, ask for something.
 
 Pick one (details in the [Installation Guide](Installation-Guide)):
 
-- **Installer:** download
-  [AI-Game-Dev-Installer.unitypackage](https://github.com/IvanMurzak/Unity-MCP/releases/latest/download/AI-Game-Dev-Installer.unitypackage)
-  and import it into your project (double-click it, or `Assets > Import Package > Custom Package`).
+- **Installer:** download [AI-Game-Dev-Installer.unitypackage](https://github.com/IvanMurzak/Unity-MCP/releases/latest/download/AI-Game-Dev-Installer.unitypackage) and import it into your project (double-click it, or `Assets > Import Package > Custom Package`).
 - **CLI** (no Editor needed, Node.js 22.14+):
-
-<img src="images/cli-terminal.svg" alt="Terminal: npm install -g unity-mcp-cli, install-plugin, login, open, wait-for-ready, setup-skills" width="100%">
 
 ```bash
 npm install -g unity-mcp-cli
@@ -52,8 +50,7 @@ Read the console and fix the compile errors
 Run all EditMode tests and report the failures
 ```
 
-The agent picks the tools itself; for scene work it uses `rql-query` and `rql-mutate`. Check the connection any
-time with:
+The agent picks the tools itself; for scene work it uses `rql-query` and `rql-mutate`. Check the connection any time with:
 
 ```bash
 unity-mcp-cli status ./MyGame

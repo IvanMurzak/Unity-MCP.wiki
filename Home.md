@@ -2,38 +2,29 @@
 
 <img src="images/hero.svg" alt="Unity MCP: AI skills, MCP tools and a CLI for the Unity Editor and Runtime" width="100%">
 
-[![OpenUPM](https://img.shields.io/npm/v/com.ivanmurzak.unity.mcp?label=OpenUPM&registry_uri=https://package.openupm.com&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://openupm.com/packages/com.ivanmurzak.unity.mcp/)
-[![CLI](https://img.shields.io/npm/v/unity-mcp-cli?label=CLI&logo=npm&color=BE185D&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://www.npmjs.com/package/unity-mcp-cli)
-[![Docker](https://img.shields.io/docker/v/aigamedeveloper/mcp-server?sort=semver&label=Docker&logo=docker&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://hub.docker.com/r/aigamedeveloper/mcp-server)
-[![Unity](https://img.shields.io/badge/Unity-2022.3%2B-0E7490?logo=unity&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://unity.com/releases/editor/archive)
-[![Release](https://img.shields.io/github/actions/workflow/status/IvanMurzak/Unity-MCP/release.yml?label=Release&logo=githubactions&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/actions/workflows/release.yml)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://discord.gg/cfbdMZX99G)
-[![License](https://img.shields.io/github/license/IvanMurzak/Unity-MCP?label=License&color=047857&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/blob/main/LICENSE)
+[![OpenUPM](https://img.shields.io/npm/v/com.ivanmurzak.unity.mcp?label=OpenUPM&registry_uri=https://package.openupm.com&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://openupm.com/packages/com.ivanmurzak.unity.mcp/) [![CLI](https://img.shields.io/npm/v/unity-mcp-cli?label=CLI&logo=npm&color=BE185D&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://www.npmjs.com/package/unity-mcp-cli) [![Docker](https://img.shields.io/docker/v/aigamedeveloper/mcp-server?sort=semver&label=Docker&logo=docker&color=6D28D9&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://hub.docker.com/r/aigamedeveloper/mcp-server) [![Unity](https://img.shields.io/badge/Unity-2022.3%2B-0E7490?logo=unity&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://unity.com/releases/editor/archive) [![Release](https://img.shields.io/github/actions/workflow/status/IvanMurzak/Unity-MCP/release.yml?label=Release&logo=githubactions&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/actions/workflows/release.yml) [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://discord.gg/cfbdMZX99G) [![License](https://img.shields.io/github/license/IvanMurzak/Unity-MCP?label=License&color=047857&style=for-the-badge&labelColor=0F172A&logoColor=white)](https://github.com/IvanMurzak/Unity-MCP/blob/main/LICENSE)
 
 </div>
 
-**Unity MCP** (AI Game Developer) connects AI agents such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini
-to the Unity Editor and to your built game through the [Model Context Protocol](https://modelcontextprotocol.io/).
-The agent reads and changes scenes, assets and settings, writes and runs C#, runs tests and takes screenshots.
-It is free and open source (Apache-2.0), for Unity **2022.3** and newer.
+**Unity MCP** (AI Game Developer) connects AI agents such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini to the Unity Editor and to your built game through the [Model Context Protocol](https://modelcontextprotocol.io/). The agent reads and changes scenes, assets and settings, writes and runs C#, runs tests and takes screenshots. It is free and open source (Apache-2.0), for Unity **2022.3** and newer.
 
 ## Features
 
-- ✅ **RQL** — read and change scenes, assets and settings with one query language
-- ✅ **C# and tests** — write scripts, run C# with Roslyn, run EditMode/PlayMode tests
-- ✅ **Screenshots** — let the agent see the Scene View, Game View or one object
-- ✅ **Skills or MCP** — auto-generate skills or configure MCP for 14 agents
-- ✅ **CLI** — install, open, test and query projects from a terminal
-- ✅ **Runtime** — run AI tools inside your built game
-- ✅ **Extensible** — turn any C# method into a tool with one attribute
+<p>
+✅ <b>RQL</b> — read and change scenes, assets and settings with one query language<br>
+✅ <b>C# and tests</b> — write scripts, run C# with Roslyn, run EditMode/PlayMode tests<br>
+✅ <b>Screenshots</b> — let the agent see the Scene View, Game View or one object<br>
+✅ <b>Skills or MCP</b> — auto-generate skills or configure MCP for 14 agents<br>
+✅ <b>CLI</b> — install, open, test and query projects from a terminal<br>
+✅ <b>Runtime</b> — run AI tools inside your built game<br>
+✅ <b>Extensible</b> — turn any C# method into a tool with one attribute
+</p>
 
 ## How it works
 
 <img src="images/architecture.svg" alt="AI agent talks MCP to GameDev-MCP-Server, which talks SignalR to the Unity plugin, which calls the Unity API on the main thread" width="100%">
 
-Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads,
-`rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C#
-execution, tests and packages. See [AI Tools Reference](AI-Tools-Reference).
+Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads, `rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C# execution, tests and packages. See [AI Tools Reference](AI-Tools-Reference).
 
 ## Start here
 
@@ -49,9 +40,7 @@ execution, tests and packages. See [AI Tools Reference](AI-Tools-Reference).
 
 ## Links
 
-- Repository: [IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP) ·
-  [README](https://github.com/IvanMurzak/Unity-MCP/blob/main/README.md) ·
-  [CLI README](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md)
+- Repository: [IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP) · [README](https://github.com/IvanMurzak/Unity-MCP/blob/main/README.md) · [CLI README](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md)
 - MCP server: [IvanMurzak/GameDev-MCP-Server](https://github.com/IvanMurzak/GameDev-MCP-Server)
 - Tools registry online: [ai-game.dev/docs/tools](https://ai-game.dev/docs/tools)
 - Community: [Discord](https://discord.gg/cfbdMZX99G) · [Issues](https://github.com/IvanMurzak/Unity-MCP/issues)
