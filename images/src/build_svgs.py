@@ -28,7 +28,8 @@ def hero():
                   ["AI skills, MCP tools and a CLI", "for the Unity Editor and your game."],
                   ["Unity 2022.3+", "RQL", "Skills", "CLI"],
                   right="".join(wires) + "".join(chips) + core,
-                  label="Unity MCP: AI skills, MCP tools and a CLI for the Unity Editor and your game")
+                  label="Unity MCP: AI skills, MCP tools and a CLI for the Unity Editor and your game",
+                  accent_fx="flow")
 
 
 def architecture():
