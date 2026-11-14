@@ -25,7 +25,7 @@
 
 <img src="images/architecture.svg" alt="AI agent talks MCP to GameDev-MCP-Server, which talks SignalR to the Unity plugin, which calls the Unity API on the main thread" width="100%">
 
-Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads, `rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C# execution, tests and packages. Together they let the agent do virtually anything you can do in the Unity Editor (see the prompts in [Examples and Tutorials](Examples-and-Tutorials)). The tools are compact by design: one RQL query answers what used to take many tool calls, so the agent needs fewer calls and tokens and works faster and cheaper. See [AI Tools Reference](AI-Tools-Reference).
+Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads, `rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C# execution, tests and packages. Together they let the agent do virtually anything you can do in the Unity Editor (see the prompts in [Examples and Tutorials](Examples-and-Tutorials)). The tools are compact by design, so the agent needs fewer calls and tokens: see [AI Tools Reference](AI-Tools-Reference).
 
 ## Start here
 

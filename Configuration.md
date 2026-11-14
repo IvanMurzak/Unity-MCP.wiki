@@ -64,7 +64,7 @@ If automatic setup does not fit, copy the JSON shown in the AI Game Dev window i
 "<project>/Library/mcp-server/<rid>/gamedev-mcp-server[.exe]" port=<port> client-transport=stdio
 ```
 
-`<rid>` is one of `win-x64`, `win-x86`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, and `<port>` is shown in the window. For example, Claude Code: `claude mcp add ai-game-developer <command>`.
+`<rid>` is one of `win-x64`, `win-x86`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, and `<port>` is shown in the window. For example, Claude Code: `claude mcp add ai-game-developer <command>`. To run the server yourself (binary or Docker), see [Server Setup](Server-Setup).
 
 ## Menu items
 

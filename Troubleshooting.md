@@ -25,7 +25,7 @@ Add `--verbose` to any CLI command for diagnostic output.
 - The binary downloads to `Library/mcp-server/<rid>/` on first use; check the Unity Console for download errors, or run `Tools/AI Game Developer/Server/Download Binaries`.
 - Read the server logs: `Tools/AI Game Developer/Server/Open Logs`.
 - `host` in the config file is used only in Custom mode; switch the mode in the window.
-- The port comes from the project path (20000–29999). If something else uses it, set another URL in the window.
+- The port comes from the project path (see [Server Setup](Server-Setup#automatic-local-custom-mode)). If something else uses it, set another URL in the window.
 
 ## Calls hang or time out
 
@@ -43,7 +43,7 @@ Tools need a project that compiles. See the errors with `unity-mcp-cli compile .
 
 ## Project path with spaces
 
-Not supported. Move the project to a path without spaces.
+Not supported (see the [requirements](Installation-Guide)). Move the project to a path without spaces.
 
 ## Reset
 
