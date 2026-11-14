@@ -9,6 +9,8 @@ Everything is set in **Window > AI Game Dev** and saved per user in `UserSetting
 | **Cloud** (default) | The plugin connects to `https://ai-game.dev/mcp` with the credential from `unity-mcp-cli login`. It never starts a local server. | Most users; the agent config points at the cloud endpoint. |
 | **Custom** | The plugin uses the URL you set (`host` in the file). With a local URL it can download and start the [local server](Server-Setup) itself. | Offline work, self-hosted or Docker servers, CI. |
 
+Cloud is the default because it needs no open ports and avoids port conflicts with other programs; it is free. The relay keeps only metadata, for 90 days; it never stores the content of requests or responses. Custom is an equal option for offline or air-gapped work.
+
 `setup-mcp` writes a per-project **pinned** endpoint (`https://ai-game.dev/mcp/p/<pin>`) by default, so an agent started in one project folder talks only to that project's Editor. Pass `--no-pin` for the shared endpoint.
 
 > Editing `host` in the file does not switch the mode. Select **Custom** in the window, or set `"connectionMode": "Custom"` while Unity is closed.

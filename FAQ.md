@@ -26,7 +26,11 @@ Version 1.0.0 replaced them with RQL (`rql-query`, `rql-mutate`, `rql-schema`). 
 
 ### Do I have to run a server?
 
-No. In Cloud mode (the default) the plugin connects to `https://ai-game.dev/mcp`; in Custom mode it can download and start the local [GameDev-MCP-Server](Server-Setup) itself.
+No. In Cloud mode (the default) the plugin connects to `https://ai-game.dev/mcp`; in Custom mode it can download and start the local [GameDev-MCP-Server](Server-Setup) itself. Cloud is the default because it needs no open ports and avoids port conflicts with other programs; it is free.
+
+### What does the cloud relay store?
+
+Only metadata, kept for 90 days. It never stores what you send: no request or response content.
 
 ### Do I need an ai-game.dev account?
 
