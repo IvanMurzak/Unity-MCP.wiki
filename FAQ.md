@@ -30,7 +30,7 @@ No. In Cloud mode (the default) the plugin connects to `https://ai-game.dev/mcp`
 
 ### What does the cloud relay store?
 
-Only metadata, kept for 90 days. It never stores what you send: no request or response content.
+The relay is stateless: it routes tool calls between your AI client and the Editor without inspecting or persisting their contents. It does not collect your conversations, source code, project files, assets or scene data. It records MCP event metadata (event type, timing, status, session identifiers, the tool, prompt or resource name, and error details); request logs and these events are used within a rolling 90-day window. The [Privacy Policy](https://ai-game.dev/privacy) is the authority.
 
 ### Do I need an ai-game.dev account?
 

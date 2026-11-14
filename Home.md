@@ -15,7 +15,7 @@
 ✅ <b>RQL</b> — read and change scenes, assets and settings with one query language<br>
 ✅ <b>C# and tests</b> — write scripts, run C# with Roslyn, run EditMode/PlayMode tests<br>
 ✅ <b>Screenshots</b> — let the agent see the Scene View, Game View or one object<br>
-✅ <b>Skills or MCP</b> — auto-generate skills or configure MCP for 14 agents<br>
+✅ <b>Skills or MCP</b> — auto-generate skills or configure MCP for popular AI agents<br>
 ✅ <b>CLI</b> — install, open, test and query projects from a terminal<br>
 ✅ <b>Runtime</b> — run AI tools inside your built game<br>
 ✅ <b>Extensible</b> — turn any C# method into a tool with one attribute
@@ -25,7 +25,7 @@
 
 <img src="images/architecture.svg" alt="AI agent talks MCP to GameDev-MCP-Server, which talks SignalR to the Unity plugin, which calls the Unity API on the main thread" width="100%">
 
-Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads, `rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C# execution, tests and packages. See [AI Tools Reference](AI-Tools-Reference).
+Since 1.0.0 most Editor work goes through **RQL**, a query language over the Editor's data: `rql-query` reads, `rql-mutate` changes and `rql-schema` describes what is available. A few focused tools cover screenshots, C# execution, tests and packages. Together they let the agent do virtually anything you can do in the Unity Editor (see the prompts in [Examples and Tutorials](Examples-and-Tutorials)). The tools are compact by design: one RQL query answers what used to take many tool calls, so the agent needs fewer calls and tokens and works faster and cheaper. See [AI Tools Reference](AI-Tools-Reference).
 
 ## Start here
 
