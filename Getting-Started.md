@@ -22,7 +22,7 @@ unity-mcp-cli open ./MyGame    # opens Unity and connects
 
 ## 2. Connect your AI agent
 
-Open **Window > AI Game Dev** in Unity (`Ctrl+Alt+A`), choose your agent and click:
+Open **Window > AI Game Dev** in Unity (`Ctrl+Alt+A`). If you installed without the CLI, click **Authorize** there once to sign in for Cloud mode. Then choose your agent and click:
 
 - **Auto-generate skills** (recommended): writes skill files the agent loads on demand, or
 - **Configure MCP**: writes the agent's MCP config file.

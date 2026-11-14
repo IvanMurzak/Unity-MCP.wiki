@@ -17,7 +17,7 @@ Add `--verbose` to any CLI command for diagnostic output.
 
 ## Cloud mode does not connect
 
-- Sign in: `unity-mcp-cli login` (use `--force` to sign in again).
+- Sign in: **Authorize** in the AI Game Dev window, or `unity-mcp-cli login` (use `--force` to sign in again).
 - `status` exits with `7` when the server is unreachable.
 
 ## Local server does not start (Custom mode)

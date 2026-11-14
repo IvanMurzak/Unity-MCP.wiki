@@ -1,6 +1,6 @@
 # AI Tools Reference
 
-The agent can do virtually anything you can do in the Unity Editor through a small set of compact tools. Most Editor work goes through **RQL**, a query language over the Editor's data: one query answers what used to take many tool calls, so the agent needs fewer calls and tokens and works faster and cheaper. RQL's compact result format was chosen in [agent-in-the-loop evaluations](https://github.com/IvanMurzak/RQL/blob/main/docs/decisions/0004-agent-output-format.md) that measure tokens and tool calls. The one-tool-per-action tools of versions before 1.0.0 (`gameobject-create`, `scene-save`, `console-get-logs`, …) were replaced by RQL in [#1017](https://github.com/IvanMurzak/Unity-MCP/pull/1017); the [table at the end](#tools-removed-in-100) maps them.
+The agent can do virtually anything you can do in the Unity Editor through a small set of compact tools. Most Editor work goes through **RQL**, a query language over the Editor's data: one query answers what used to take many tool calls, so the agent needs fewer calls and tokens and works faster and cheaper. RQL was compared with one-tool-per-action reflection tools in [agent-in-the-loop evaluations](https://github.com/IvanMurzak/RQL/blob/main/RESULTS.md#33-rql-vs-conventional-reflection-tools) that measure tokens and tool calls. The one-tool-per-action tools of versions before 1.0.0 (`gameobject-create`, `scene-save`, `console-get-logs`, …) were replaced by RQL in [#1017](https://github.com/IvanMurzak/Unity-MCP/pull/1017); the [table at the end](#tools-removed-in-100) maps them.
 
 <img src="images/rql-loop.svg" alt="The agent discovers with rql-schema, reads with rql-query, changes with rql-mutate, then verifies with screenshots or tests" width="100%">
 
@@ -65,7 +65,7 @@ No separate tools: use `rql-query` / `rql-mutate` on the sources.
 
 ## Prompts, resources, extensions
 
-- **Prompts:** 46 built-in prompts in six groups (scene, GameObject and components, assets, scripting, debugging and testing, animation and timeline). All are hidden by default; show them with `unity-mcp-cli configure <path> --enable-all-prompts` or in the window.
+- **Prompts:** built-in prompts for scenes, GameObject and components, assets, scripting, debugging and testing, animation and timeline. All are hidden by default; show them with `unity-mcp-cli configure <path> --enable-all-prompts` or in the window.
 - **Resources:** none built in; you can [add your own](Custom-Tools-Development#resources).
 - **Extensions** add more tools (Animation, Cinemachine, ProBuilder, Terrain, Tilemap, …): see [Installation Guide](Installation-Guide#extensions).
 

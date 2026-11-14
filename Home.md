@@ -7,7 +7,7 @@
 
 </div>
 
-**Unity MCP** (AI Game Developer) connects AI agents such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini to the Unity Editor and to your built game through the [Model Context Protocol](https://modelcontextprotocol.io/). The agent reads and changes scenes, assets and settings, writes and runs C#, runs tests and takes screenshots. It is free and open source (Apache-2.0), for Unity **2022.3** and newer.
+**Unity MCP** (AI Game Developer) connects AI agents such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini to the Unity Editor and to your built game through the [Model Context Protocol](https://modelcontextprotocol.io/). The agent reads and changes scenes, assets and settings, writes and runs C#, runs tests and takes screenshots. It is free for game development, commercial games included, and open source (Apache-2.0; see the [FAQ](FAQ#is-it-free) for the RQL and Code-Exec license), for Unity **2022.3** and newer.
 
 ## Features
 

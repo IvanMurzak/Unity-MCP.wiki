@@ -6,7 +6,7 @@ A Unity package (`com.ivanmurzak.unity.mcp`) plus a CLI (`unity-mcp-cli`) that l
 
 ### Is it free?
 
-Yes. The plugin, the CLI and the server are open source under Apache-2.0.
+Yes, for game development, commercial games included. The plugin, the CLI and the server are open source under Apache-2.0. The plugin uses [RQL](https://github.com/IvanMurzak/RQL) and [Code-Exec](https://github.com/IvanMurzak/Code-Exec), licensed under PolyForm Shield 1.0.0: that license restricts only companies that build competing AI tools for game development, so game developers can use everything freely.
 
 ### Which AI agents work?
 
@@ -34,7 +34,7 @@ The relay is stateless: it routes tool calls between your AI client and the Edit
 
 ### Do I need an ai-game.dev account?
 
-Cloud mode uses one: `unity-mcp-cli login` signs in through the browser once per machine. Custom mode with a local or self-hosted server works without it.
+Cloud mode uses one: click **Authorize** in the AI Game Dev window, or run `unity-mcp-cli login`; either signs in through the browser once per machine. Custom mode with a local or self-hosted server works without it.
 
 ### Does it work in a built game?
 

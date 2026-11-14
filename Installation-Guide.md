@@ -3,6 +3,7 @@
 | Requirement | Value |
 | --- | --- |
 | Unity | 2022.3 or newer (CI tests 2022.3 and Unity 6 versions) |
+| OS | Windows, macOS and Linux (tested and supported) |
 | Project path | No spaces anywhere in the path |
 | `unity-mcp-cli` (optional) | Node.js 22.14 or newer |
 | AI agent | Any MCP client: Claude Code, Codex, Cursor, GitHub Copilot, Gemini, … |
@@ -17,7 +18,7 @@ The package is `com.ivanmurzak.unity.mcp` on [OpenUPM](https://openupm.com/packa
 
 ## Option 2: `unity-mcp-cli`
 
-Edits `Packages/manifest.json` directly, so the Editor does not need to be open. It never downgrades an installed version.
+Edits `Packages/manifest.json` directly, so the Editor does not need to be open. Without `--plugin-version` it never downgrades an installed version.
 
 ```bash
 npm install -g unity-mcp-cli            # or prefix any command with npx

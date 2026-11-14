@@ -8,6 +8,7 @@ You talk to your agent in plain language; it chooses the tools. The RQL lines be
 
 ```text
 editor | call CreateGameObject({name: "Ground", primitive: "Plane"})
+editor | call CreateGameObject({name: "Player", primitive: "Capsule", position: [0, 1, 0]})
 objects | where name == "Player" | call AddComponent("Rigidbody")
 editor | call SaveScenes()
 ```
@@ -85,7 +86,7 @@ unity-mcp-cli run-tool tests-run ./MyAIGame --input '{"testMode":"EditMode"}'
 unity-mcp-cli close ./MyAIGame
 ```
 
-`run-tool`, `exec`, `test`, `compile`, `status` and `wait-for-ready` accept `--format json` (one result envelope); all commands return documented [exit codes](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md#exit-codes-and-machine-readable-output).
+`run-tool`, `exec`, `test`, `compile`, `status` and `wait-for-ready` accept `--format json` (one result envelope); all commands return documented exit codes (see the [CLI README](https://github.com/IvanMurzak/Unity-MCP/blob/main/cli/README.md)).
 
 ## Tips
 

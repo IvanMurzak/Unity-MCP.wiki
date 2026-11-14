@@ -34,7 +34,7 @@ Open `Unity-MCP-Plugin/` in Unity Hub. The plugin downloads its pinned server bi
 python commands/run_unity_tests.py --unity-path "<Unity editor executable>" --test-mode editmode
 ```
 
-CI runs EditMode, PlayMode and Standalone tests on several Unity versions, on Ubuntu, for every pull request. Maintainers also test releases by hand on Windows, macOS and Linux.
+CI runs EditMode, PlayMode and Standalone tests on several Unity versions, on Ubuntu, for every pull request. The plugin is tested and supported on Windows, macOS and Linux.
 
 ## Code style
 

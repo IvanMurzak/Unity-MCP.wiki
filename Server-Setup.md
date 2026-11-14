@@ -45,7 +45,7 @@ docker run -p 8080:8080 \
   aigamedeveloper/mcp-server
 ```
 
-Agent config: `{ "mcpServers": { "ai-game-developer": { "url": "http://localhost:8080" } } }`. In Unity choose **Custom**, set the same URL, and set the authentication to `token` with the same secret (or start the Editor with `-UNITY_MCP_AUTH_OPTION=token -UNITY_MCP_TOKEN=<secret>`).
+Agent config (in `token` mode the agent must send the secret too, or the server answers `401`): `{ "mcpServers": { "ai-game-developer": { "url": "http://localhost:8080", "headers": { "Authorization": "Bearer <secret>" } } } }`. In Unity choose **Custom**, set the same URL, and set the authentication to `token` with the same secret (or start the Editor with `-UNITY_MCP_AUTH_OPTION=token -UNITY_MCP_TOKEN=<secret>`).
 
 ## Main options
 
