@@ -44,11 +44,17 @@ openupm add com.ivanmurzak.unity.mcp
 
 ## Extensions
 
-Optional tool packs: Animation, Cinemachine, InputSystem, Navigation, ParticleSystem, ProBuilder, Splines, Terrain, Tilemap, Timeline. Install them from the **Extensions** section of the AI Game Dev window, or:
+Optional tool packs: Animation, Cinemachine, InputSystem, Navigation, ParticleSystem, ProBuilder, Splines, Terrain, Tilemap, Timeline, AssetLibrary (Unity 6000.0 or newer). Install them from the **Extensions** section of the AI Game Dev window, or:
 
 ```bash
 unity-mcp-cli install-extension --list
 unity-mcp-cli install-extension Tilemap ./MyGame
+```
+
+Every extension is also on OpenUPM. Use this when the window or the CLI does not list a new one yet:
+
+```bash
+openupm add com.ivanmurzak.unity.mcp.assetlibrary
 ```
 
 Each extension has a README under [extensions/](https://github.com/IvanMurzak/Unity-MCP/tree/main/extensions) in the repository.
